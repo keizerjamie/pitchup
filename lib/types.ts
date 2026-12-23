@@ -1036,3 +1036,16 @@ export function normalizeOefeningTeam(raw: unknown): OefeningTeam {
 export function normalizeOefeningTeams(raw: unknown): OefeningTeam[] {
   return Array.isArray(raw) ? raw.slice(0, 6).map(normalizeOefeningTeam) : []
 }
+
+// Gedeelde tactische analyse; revision_token is de compare-and-swap sleutel.
+export type TactischeVelden = {
+  aanvallen: string | null
+  verdedigen: string | null
+  omschakelen_av: string | null
+  omschakelen_va: string | null
+  tegenstander_formatie: string | null
+  tegenstander_sterk: string | null
+  tegenstander_zwak: string | null
+  leerpunten: string | null
+}
+export type TactischeAnalyse = TactischeVelden & { revision_token: string }

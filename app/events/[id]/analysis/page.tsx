@@ -4,6 +4,9 @@ import { createClient } from '@/lib/supabase/server'
 import { canEdit, requireTeamContextOrLogin } from '@/lib/team-context'
 import { Player, MatchRating, MatchEvent, Tegendoelpunt, Speelminuten, AttendanceStatus } from '@/lib/types'
 import MatchAnalysisEditor from '@/components/MatchAnalysisEditor'
+import TactischeAnalyseSectie from '@/components/TactischeAnalyseSectie'
+import { TACTISCHE_ANALYSE_SELECT, type TactischeAnalyse } from '@/lib/tactische-analyse'
+import { vandaagIn, TIJDZONE_STARTSCHERM } from '@/lib/amsterdam-dag'
 import WedstrijdStapper from '@/components/wedstrijd/WedstrijdStapper'
 import { getDict } from '@/lib/i18n'
 import { logError } from '@/lib/errors'
@@ -41,6 +44,19 @@ export default async function AnalysisPage({ params }: Props) {
   if (speelminutenError) logError('analysis.speelminuten', speelminutenError)
 
   if (!event || event.type !== 'match') notFound()
+
+  // De nieuwe leesquery is bewust onafhankelijk van bestaande statistieken.
+  const tactisch = await (async () => {
+    try {
+      const { data, error } = await supabase.from('wedstrijd_tactische_analyses')
+        .select(TACTISCHE_ANALYSE_SELECT).eq('team_id', ctx.teamId).eq('event_id', id).maybeSingle()
+      if (error) { logError('analysis.tactischeAnalyse', error); return { data: null, error: true } }
+      return { data: data as TactischeAnalyse | null, error: false }
+    } catch (error) {
+      logError('analysis.tactischeAnalyse', error)
+      return { data: null, error: true }
+    }
+  })()
 
   const teamName = teamNameRow?.value?.trim() || null
 
@@ -129,6 +145,14 @@ export default async function AnalysisPage({ params }: Props) {
         speelminutenNamen={speelminutenNamen}
         wedstrijdGespeeld={wedstrijdGespeeld}
         speelminutenFout={!!speelminutenError}
+      />
+      <TactischeAnalyseSectie
+        key={`${ctx.teamId}:${id}`}
+        eventId={id}
+        initial={tactisch.data}
+        canEdit={canEdit(ctx, 'wedstrijd')}
+        wedstrijdDagBereikt={wedstrijdDatumBereikt(event.date, vandaagIn(TIJDZONE_STARTSCHERM))}
+        bronFout={tactisch.error}
       />
     </div>
   )

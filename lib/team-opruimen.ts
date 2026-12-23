@@ -45,6 +45,7 @@ export const TEAM_TABELLEN = [
   'tegendoelpunten',
   'speelminuten',
   'training_evaluaties',
+  'wedstrijd_tactische_analyses',
   'match_ratings',
   'lineups',
   'attendance',
@@ -56,7 +57,7 @@ export const TEAM_TABELLEN = [
   'settings',
 ] as const
 
-// Wist alles van één team: het clublogo in Storage, de zestien teamtabellen en
+// Wist alles van één team: het clublogo in Storage, de zeventien teamtabellen en
 // tot slot de teams-rij zelf.
 //
 // `logLabel` is het contextlabel voor de log (bijv. `auth.deleteAccount.team1`

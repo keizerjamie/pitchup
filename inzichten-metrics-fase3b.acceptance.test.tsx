@@ -2274,7 +2274,7 @@ describe('AC-A14 — RPE en oordeel mee bij team opruimen en verwijderen', () =>
     expect(verif).toMatch(/cascade/i)
   })
 
-  it('AC-A14: de bewaker tegen een uit de pas lopende tabellijst: TEAM_TABELLEN heeft precies zestien tabellen', () => {
-    expect(TEAM_TABELLEN).toHaveLength(16)
+  it('AC-A14: de bewaker tegen een uit de pas lopende tabellijst: TEAM_TABELLEN heeft precies zeventien tabellen', () => {
+    expect(TEAM_TABELLEN).toHaveLength(17)
   })
 })

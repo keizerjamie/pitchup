@@ -1043,7 +1043,7 @@ function analyseDb(over: Partial<Db> = {}): Db {
       aanw(EV.noScore, PIET), aanw(EV.noScore, QUINTEN),
       aanw(EV.old, PIET), aanw(EV.old, QUINTEN),
     ],
-    match_ratings: [], match_events: [], tegendoelpunten: [], speelminuten: [],
+    match_ratings: [], match_events: [], tegendoelpunten: [], speelminuten: [], wedstrijd_tactische_analyses: [],
     ...over,
   }
 }
@@ -1152,7 +1152,7 @@ describe('AC-M.3 — hooguit één set per wedstrijd en speler; laatste wint', (
     await openAnalyse(EV.past)
     await slaOp('Piet Peters', '90', '2')
     const id = rijenIn(db)[0].id
-    await waitFor(() => expect(screen.queryByRole('status')).toBeNull(), { timeout: 3000 })
+    await waitFor(() => expect(sec().queryByRole('status')).toBeNull(), { timeout: 3000 })
     await slaOp('Piet Peters', '60', '3')
     expect(rijenIn(db)).toHaveLength(1)
     expect(rijenIn(db)[0]).toMatchObject({ id, minuten: 60, wissels: 3 })

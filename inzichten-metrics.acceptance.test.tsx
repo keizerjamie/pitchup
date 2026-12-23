@@ -1103,7 +1103,7 @@ function analyseDb(over: Partial<Db> = {}): Db {
       active: true, injured: false, type: 'regular', rating: null, created_at: '2026-01-01T00:00:00Z',
     }],
     match_ratings: [], match_events: [],
-    speelminuten: [],
+    speelminuten: [], wedstrijd_tactische_analyses: [],
     tegendoelpunten: [],
     // Wedstrijdstapper op de analysepagina: selectie- en opstellingsstatus.
     match_squad: [], lineups: [],

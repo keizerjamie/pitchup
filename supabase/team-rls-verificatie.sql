@@ -1118,7 +1118,7 @@ end $$;
 --   a. een assistent (hier met alle zes rechten) en een hoofdtrainer van een
 --      ÁNDER team kunnen een team niet verwijderen — 0 rijen, geen fout;
 --   b. de hoofdtrainer kan exact de deletes van deleteTeam uitvoeren — de
---      zestien tabellen uit TEAM_TABELLEN (lib/team-opruimen.ts) en daarna
+--      zeventien tabellen uit TEAM_TABELLEN (lib/team-opruimen.ts) en daarna
 --      `delete from teams` — zonder fout, ook nu de cascade van M5c overlapt
 --      met de expliciete deletes;
 --   c. daarna staat er niets meer van dat team, maar blijven de oefening van
@@ -1185,7 +1185,7 @@ begin
   select count(*) into n from trainer_zelfreviews where team_id = v_team;
   if n <> 0 then raise exception 'LEK: de hoofdtrainer ziet % zelfreview(s) van zijn assistent', n; end if;
   -- TEAM_TABELLEN
-  foreach v_tabel in array array['training_oefeningen','task_overrides','match_squad','match_events','tegendoelpunten','speelminuten','training_evaluaties','match_ratings','lineups','attendance','absence_periods','categorie_metingen','metingen','events','players','settings'] loop
+  foreach v_tabel in array array['training_oefeningen','task_overrides','match_squad','match_events','tegendoelpunten','speelminuten','training_evaluaties','wedstrijd_tactische_analyses','match_ratings','lineups','attendance','absence_periods','categorie_metingen','metingen','events','players','settings'] loop
     execute format('delete from public.%I where team_id = $1', v_tabel) using v_team;
   end loop;
 
@@ -1193,7 +1193,7 @@ begin
   -- categorie_metingen heeft GEEN foreign key naar teams en zou anders als
   -- wees achterblijven. Daarom hier al tellen, vóór `delete from teams`.
   reset role;
-  foreach v_tabel in array array['training_oefeningen','task_overrides','match_squad','match_events','tegendoelpunten','speelminuten','training_evaluaties','match_ratings','lineups','attendance','absence_periods','categorie_metingen','metingen','events','players','settings'] loop
+  foreach v_tabel in array array['training_oefeningen','task_overrides','match_squad','match_events','tegendoelpunten','speelminuten','training_evaluaties','wedstrijd_tactische_analyses','match_ratings','lineups','attendance','absence_periods','categorie_metingen','metingen','events','players','settings'] loop
     execute format('select count(*) from public.%I where team_id = $1', v_tabel) into n using v_team;
     if n <> 0 then
       raise exception 'KAPOT: de hoofdtrainer kon % rij(en) in % van zijn eigen team niet verwijderen (RLS)', n, v_tabel;

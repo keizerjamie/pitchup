@@ -981,7 +981,7 @@ describe('requestPasswordReset', () => {
 // team_invites op.
 const TEAM_OPRUIMING = [
   'training_oefeningen', 'task_overrides', 'match_squad', 'match_events',
-  'tegendoelpunten', 'speelminuten', 'training_evaluaties', 'match_ratings', 'lineups', 'attendance', 'absence_periods',
+  'tegendoelpunten', 'speelminuten', 'training_evaluaties', 'wedstrijd_tactische_analyses', 'match_ratings', 'lineups', 'attendance', 'absence_periods',
   'categorie_metingen', 'metingen', 'events', 'players', 'settings',
   'teams',
 ]
