@@ -49,7 +49,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
           <div className="flex flex-col gap-5 text-center">
             <div>
               <p className="text-white text-lg font-semibold">{t.invite.title}</p>
-              <p className="text-white/75 text-sm mt-1">{t.invite.forTeam.replace('{team}', teamNaam ?? '')}</p>
+              <p className="text-white/90 text-sm mt-1">{t.invite.forTeam.replace('{team}', teamNaam ?? '')}</p>
             </div>
             <div className="flex flex-col gap-3">
               <Link
@@ -70,16 +70,16 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
           <div className="flex flex-col gap-5 text-center">
             <div>
               <p className="text-white text-lg font-semibold">{t.invite.title}</p>
-              <p className="text-white/75 text-sm mt-1">{t.invite.forTeam.replace('{team}', teamNaam ?? '')}</p>
-              <p className="text-white/60 text-sm mt-3">{t.invite.loggedInAs.replace('{email}', user.email ?? '')}</p>
+              <p className="text-white/90 text-sm mt-1">{t.invite.forTeam.replace('{team}', teamNaam ?? '')}</p>
+              <p className="text-white/85 text-sm mt-3">{t.invite.loggedInAs.replace('{email}', user.email ?? '')}</p>
             </div>
 
             <InviteConfirm token={token} teamNaam={teamNaam ?? ''} />
 
             <div className="flex flex-col gap-1.5 items-center">
-              <p className="text-white/60 text-xs">{t.invite.notYou}</p>
+              <p className="text-white/85 text-xs">{t.invite.notYou}</p>
               <form action={signOut}>
-                <button type="submit" className="text-white/75 text-sm font-medium hover:text-white transition-colors">
+                <button type="submit" className="text-white/90 text-sm font-medium hover:text-white transition-colors">
                   {t.invite.logoutFirst}
                 </button>
               </form>

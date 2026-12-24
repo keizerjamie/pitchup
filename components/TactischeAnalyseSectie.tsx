@@ -115,12 +115,12 @@ export default function TactischeAnalyseSectie({ eventId, initial, canEdit, weds
   }
 
   return (
-    <section className="flex flex-col gap-2" aria-labelledby={heading}>
+    <section className="flex flex-col gap-3 min-w-0" aria-labelledby={heading}>
       <div>
-        <h2 id={heading} className="font-display text-[17px] font-bold text-ink">{t.title}</h2>
-        <p className="text-[12.5px] text-faint">{t.description}</p>
+        <h2 id={heading} className="font-display text-xl font-bold text-ink">{t.title}</h2>
+        <p className="text-sm text-muted leading-relaxed">{t.description}</p>
       </div>
-      <div className="surface-card p-4 flex flex-col gap-4">
+      <div className="surface-card p-4 sm:p-5 flex flex-col gap-5 min-w-0">
         {!gelezen ? <>
           <p role="alert" className={melding}>{t.loadError}</p>
           <div><Button variant="secondary" loading={busy} onClick={() => laad(false)}>{t.retry}</Button></div>
@@ -130,13 +130,13 @@ export default function TactischeAnalyseSectie({ eventId, initial, canEdit, weds
         </> : <>
           {!dirty && TACTISCHE_VELDEN.every(k => !basis?.[k]) && <p className="text-sm text-faint">{t.empty}</p>}
           {groepen.map(groep => (
-            <fieldset key={groep.label} className="min-w-0 flex flex-col gap-3">
-              <legend className="font-display font-bold text-sm text-ink mb-2">{t[groep.label]}</legend>
+            <fieldset key={groep.label} className="min-w-0 flex flex-col gap-4 border-t border-border-soft pt-2">
+              <legend className="font-display font-bold text-base text-ink pr-3 mb-2">{t[groep.label]}</legend>
               {groep.velden.map(k => {
                 const lengte = Array.from(draft[k]).length
                 const id = `${heading}-${k}`
                 return <div key={k} className="flex flex-col gap-1">
-                  <label htmlFor={id} className="text-[13.5px] font-bold text-ink">{t.fields[k]}</label>
+                  <label htmlFor={id} className="text-sm font-semibold text-ink leading-snug">{t.fields[k]}</label>
                   <textarea id={id} rows={3} value={draft[k]} disabled={busy}
                     aria-describedby={`${id}-count`}
                     onChange={ev => {
@@ -145,7 +145,7 @@ export default function TactischeAnalyseSectie({ eventId, initial, canEdit, weds
                       setKlaar(false)
                       setFout(false)
                     }}
-                    className="w-full px-3 py-2.5 rounded-xl border border-[var(--border-soft)] bg-surface-sunken focus:outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/30 text-ink resize-y text-sm disabled:opacity-70"
+                    className="w-full min-w-0 px-3.5 py-3 rounded-lg border border-[var(--border-soft)] bg-surface-sunken focus:outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/30 text-ink resize-y text-sm disabled:opacity-70"
                   />
                   <span id={`${id}-count`} className="text-right text-[11.5px] text-faint tabular-nums">{lengte} / {MAX_TACTISCHE_LENGTE}</span>
                 </div>
@@ -168,7 +168,7 @@ export default function TactischeAnalyseSectie({ eventId, initial, canEdit, weds
             </>}
           </div>}
           <div className="flex items-center flex-wrap gap-3">
-            <Button variant="match" loading={busy} disabled={!magOpslaan} onClick={opslaan}>{busy ? t.loading : t.save}</Button>
+            <Button className="w-full sm:w-auto" variant="match" loading={busy} disabled={!magOpslaan} onClick={opslaan}>{busy ? t.loading : t.save}</Button>
             <span role="status" className="text-[12.5px] font-bold text-brand-accent">{klaar ? t.saved : null}</span>
           </div>
         </>}

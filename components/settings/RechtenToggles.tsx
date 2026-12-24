@@ -92,7 +92,7 @@ export default function RechtenToggles({ userId, initialRechten }: Props) {
         )
       })}
       {errorOnderdeel && (
-        <p className="text-[12.5px] font-semibold text-danger mt-1">{t.staf.saveFailed}</p>
+        <p className="text-[12.5px] font-semibold text-danger-text mt-1">{t.staf.saveFailed}</p>
       )}
     </div>
   )

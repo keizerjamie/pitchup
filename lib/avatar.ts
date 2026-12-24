@@ -5,7 +5,7 @@
 // dezelfde speler altijd dezelfde kleur en initialen tonen. Puur, geen
 // dependencies, geen 'use client'.
 
-export const AVATAR_BG = ['#16a34a', '#14655c', '#0d3d38', '#1a6b63', '#0f766e', '#15803d']
+export const AVATAR_BG = ['#166534', '#14655c', '#0d3d38', '#1a6b63', '#0f6b63', '#166347']
 
 export function initialsOf(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean)

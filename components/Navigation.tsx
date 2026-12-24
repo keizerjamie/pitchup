@@ -1,32 +1,16 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useDict } from '@/lib/i18n-context'
-import { useReducedMotion } from '@/lib/use-reduced-motion'
 import AppLauncher, { LAUNCHER_ITEMS } from '@/components/AppLauncher'
 import AppsIcon from '@/components/icons/AppsIcon'
-
-// Drie route-tabs (de basis) plus de app-launcher als vierde slot.
-const TAB_COUNT = 4
-const PILL_INSET = 6 // px gap on each side of the pill within its tab slot
 
 export default function Navigation() {
   const pathname = usePathname()
   const t = useDict()
-  const reduceMotion = useReducedMotion()
-  const trackRef = useRef<HTMLDivElement>(null)
-  const [tabWidth, setTabWidth] = useState(0)
   const [launcherOpen, setLauncherOpen] = useState(false)
-
-  useEffect(() => {
-    const el = trackRef.current
-    if (!el) return
-    const observer = new ResizeObserver(([entry]) => setTabWidth(entry.contentRect.width / TAB_COUNT))
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
 
   // Launcher dicht zodra de route wisselt. Aanpassen tijdens de render i.p.v.
   // in een effect — dat laatste is een cascaderende extra render en wordt door
@@ -60,43 +44,24 @@ export default function Navigation() {
     <>
       <AppLauncher open={launcherOpen} onClose={() => setLauncherOpen(false)} />
       <div
-        className="anchor-bottom-nav fixed bottom-0 left-0 right-0 z-[var(--z-nav)] md:hidden px-3"
+        className="anchor-bottom-nav app-nav-dock fixed bottom-0 left-0 right-0 z-[var(--z-nav)] md:hidden"
         style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 10px)' }}
       >
-        <div
-          className="relative rounded-2xl overflow-hidden bg-surface"
-          style={{
-            boxShadow: '0 8px 32px -12px rgba(10,46,42,0.28), 0 1px 0 var(--glass-highlight) inset',
-            border: '1px solid var(--border-soft)',
-          }}
-        >
-          {/* Sliding active pill — GPU-composited transform, not left/width */}
-          {activeIndex >= 0 && tabWidth > 0 && (
-            <div
-              className="absolute top-1.5 bottom-1.5 left-0 rounded-xl"
-              style={{
-                background: 'color-mix(in srgb, var(--primary) 12%, transparent)',
-                width: tabWidth - PILL_INSET * 2,
-                transform: `translateX(${activeIndex * tabWidth + PILL_INSET}px)`,
-                transition: reduceMotion ? 'none' : 'transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
-              }}
-            />
-          )}
-
-          <div ref={trackRef} className="flex h-[62px]">
+        <div className="mx-auto max-w-lg">
+          <div className="flex h-[62px] px-2">
             {tabs.map((tab, i) => {
               const active = i === activeIndex
               return (
                 <Link
                   key={tab.href}
                   href={tab.href}
-                  className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 relative z-10 transition-colors duration-200 ${
-                    active ? 'text-brand-accent' : 'text-faint'
+                  className={`app-nav-control flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 relative z-10 ${
+                    active ? 'active text-brand-accent' : 'text-faint'
                   }`}
                   aria-current={active ? 'page' : undefined}
                 >
-                  <span className="ms text-[24px]">{tab.icon}</span>
-                  <span className={`max-w-full truncate px-0.5 text-[10px] font-semibold tracking-tight leading-[1.2] ${active ? '' : 'opacity-80'}`}>
+                  <span className="nav-icon"><span className="ms text-[23px]" aria-hidden="true">{tab.icon}</span></span>
+                  <span className={`max-w-full truncate px-0.5 text-[11px] font-bold leading-[1.2]`}>
                     {tab.label}
                   </span>
                 </Link>
@@ -111,12 +76,12 @@ export default function Navigation() {
               onClick={() => setLauncherOpen((v) => !v)}
               aria-expanded={launcherOpen}
               aria-haspopup="dialog"
-              className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 relative z-10 transition-colors duration-200 ${
-                launcherActive ? 'text-brand-accent' : 'text-faint'
+              className={`app-nav-control flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 relative z-10 ${
+                launcherActive ? 'active text-brand-accent' : 'text-faint'
               }`}
             >
-              <AppsIcon className="w-6 h-6" />
-              <span className={`max-w-full truncate px-0.5 text-[10px] font-semibold tracking-tight leading-[1.2] ${launcherActive ? '' : 'opacity-80'}`}>
+              <span className="nav-icon"><AppsIcon className="w-6 h-6" /></span>
+              <span className={`max-w-full truncate px-0.5 text-[11px] font-bold leading-[1.2]`}>
                 {t.nav.more}
               </span>
             </button>

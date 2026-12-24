@@ -158,14 +158,14 @@ export default function TodoList({ items, canEditTask, vandaag }: { items: TodoI
               <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
                 <span
                   className="text-[12.5px] font-bold"
-                  style={overdue ? { color: 'var(--warning)' } : undefined}
+                  style={overdue ? { color: 'var(--warning-text)' } : undefined}
                 >
                   {formatDate(item.deadline, t.browserLocale)}
                 </span>
                 {overdue && (
                   <span
                     className="text-[10px] font-extrabold uppercase tracking-wide px-1.5 py-[2px] rounded-md"
-                    style={{ color: 'var(--warning)', background: 'color-mix(in srgb, var(--warning) 14%, transparent)' }}
+                    style={{ color: 'var(--warning-text)', background: 'var(--panel-orange-bg)' }}
                   >
                     {t.todo.overdue}
                   </span>

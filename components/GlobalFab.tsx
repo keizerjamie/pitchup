@@ -66,12 +66,12 @@ const fabStyle = {
   right: 16,
   bottom: 'calc(env(safe-area-inset-bottom, 0px) + 88px)',
   zIndex: 'var(--z-fab)',
-  background: 'linear-gradient(160deg, #14655c 0%, #0d3d38 100%)',
-  boxShadow: '0 4px 16px rgba(13,61,56,0.35), 0 1px 0 rgba(255,255,255,0.18) inset',
+  background: 'var(--primary)',
+  boxShadow: '0 4px 14px rgba(0,0,0,0.18)',
   color: 'white',
   transition: 'box-shadow 0.2s ease',
 } as const
-const fabClass = 'md:hidden fixed w-14 h-14 rounded-full flex items-center justify-center active:scale-90'
+const fabClass = 'md:hidden fixed w-14 h-14 rounded-2xl flex items-center justify-center active:scale-90'
 
 export default function GlobalFab({ pathname = '/' }: { pathname?: string }) {
   const t = useDict()
@@ -201,10 +201,8 @@ export default function GlobalFab({ pathname = '/' }: { pathname?: string }) {
           bottom: 'calc(env(safe-area-inset-bottom, 0px) + 156px)',
           right: 16,
           zIndex: 'var(--z-sheet)',
-          minWidth: 238,
-          background: 'color-mix(in srgb, var(--surface) 78%, transparent)',
-          backdropFilter: 'blur(40px) saturate(180%) brightness(1.06)',
-          WebkitBackdropFilter: 'blur(40px) saturate(180%) brightness(1.06)',
+          minWidth: 238, maxWidth: "calc(100vw - 32px)",
+          background: 'var(--surface)',
           border: '1px solid var(--glass-border)',
           borderRadius: 20,
           boxShadow: '0 8px 40px rgba(0,0,0,0.20), 0 2px 0 var(--glass-highlight) inset',

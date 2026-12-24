@@ -36,11 +36,11 @@ export default function PlayerList({ active, inactive, canEdit, schakelaar }: Pr
     return (
       <Link
         href={`/players/${player.id}`}
-        className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-sunken ${dimmed ? 'opacity-55' : ''}`}
+        className={`w-full flex items-center gap-2.5 px-3.5 py-3 text-left transition-colors hover:bg-surface-sunken ${dimmed ? 'bg-surface-sunken' : ''}`}
       >
         <div
           className="w-10 h-10 rounded-xl flex items-center justify-center text-white text-[13px] font-bold font-display flex-shrink-0"
-          style={{ background: dimmed ? 'var(--faint)' : avatarBg(player.name) }}
+          style={{ background: dimmed ? 'var(--neutral-solid)' : avatarBg(player.name) }}
           aria-hidden="true"
         >
           {initialsOf(player.name)}
@@ -48,8 +48,8 @@ export default function PlayerList({ active, inactive, canEdit, schakelaar }: Pr
         <div className="flex-1 min-w-0 flex flex-col leading-tight">
           {/* Designronde 3: labels onder de naam, naast de positie — naast de
               naam kapten ze op mobiel de naam af ("Dani…"). */}
-          <span className="text-[14.5px] font-bold text-ink truncate">{player.name}</span>
-          <span className="flex items-center gap-1.5 min-w-0 mt-0.5">
+          <span className="text-[15px] font-semibold text-ink break-words">{player.name}</span>
+          <span className="flex flex-wrap items-center gap-1.5 min-w-0 mt-0.5">
             <span className="text-[12px] font-semibold text-faint truncate">
               {t.players.positions[player.position] ?? player.position}
             </span>
@@ -83,7 +83,7 @@ export default function PlayerList({ active, inactive, canEdit, schakelaar }: Pr
             {player.rating}
           </span>
         )}
-        <span className="w-9 text-center font-display text-[15px] font-bold text-muted flex-shrink-0">
+        <span className="w-7 text-center font-display text-[15px] font-bold text-muted flex-shrink-0">
           {player.jersey_number ?? '–'}
         </span>
         <span className="ms text-[20px] text-faint flex-shrink-0">chevron_right</span>
@@ -112,7 +112,7 @@ export default function PlayerList({ active, inactive, canEdit, schakelaar }: Pr
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.players.searchPlaceholder}
-          className="h-11 w-full rounded-full bg-surface text-ink text-[13.5px] font-semibold pl-10 pr-4 placeholder:text-faint placeholder:font-semibold focus:outline-none focus:ring-2 focus:ring-brand-accent/40"
+          className="h-11 w-full rounded-xl bg-surface text-ink text-[13.5px] font-semibold pl-10 pr-4 placeholder:text-faint placeholder:font-semibold focus:outline-none focus:ring-2 focus:ring-brand-accent/40"
           style={{ border: '1px solid var(--border-soft)' }}
         />
       </div>
@@ -138,7 +138,7 @@ export default function PlayerList({ active, inactive, canEdit, schakelaar }: Pr
                   <span className="text-[11.5px] font-extrabold uppercase tracking-wider text-faint">
                     {t.players.groups[group.label] ?? group.label}
                   </span>
-                  <span className="text-[11.5px] font-bold text-faint/70">{groupPlayers.length}</span>
+                  <span className="text-xs font-bold text-faint">{groupPlayers.length}</span>
                 </div>
                 <div className="surface-card overflow-hidden">
                   {groupPlayers.map((player, i) => (
@@ -156,7 +156,7 @@ export default function PlayerList({ active, inactive, canEdit, schakelaar }: Pr
             <div className="flex flex-col gap-2.5">
               <div className="flex items-center gap-2 px-1">
                 <span className="text-[11.5px] font-extrabold uppercase tracking-wider text-faint">{t.players.inactiveLabel}</span>
-                <span className="text-[11.5px] font-bold text-faint/70">{filteredInactive.length}</span>
+                <span className="text-xs font-bold text-faint">{filteredInactive.length}</span>
               </div>
               <div className="surface-card overflow-hidden">
                 {filteredInactive.map((player, i) => (

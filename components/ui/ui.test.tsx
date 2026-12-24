@@ -22,12 +22,12 @@ beforeEach(() => {
 })
 
 describe('Button', () => {
-  it('rendert standaard een primaire, ronde md-knop met type="button"', () => {
+  it('rendert standaard een primaire md-knop met afgeronde hoeken met type="button"', () => {
     render(<Button>Opslaan</Button>)
     const btn = screen.getByRole('button', { name: 'Opslaan' })
     expect(btn).toHaveAttribute('type', 'button')
     expect(btn.className).toContain('btn-primary')
-    expect(btn.className).toContain('rounded-full')
+    expect(btn.className).toContain('rounded-xl')
     expect(btn.className).toContain('h-11')
   })
 

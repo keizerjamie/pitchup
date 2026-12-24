@@ -25,9 +25,9 @@ interface Props {
 export default function ActionBar({ secondary, primary, className = '' }: Props) {
   return (
     <div className={`action-bar sticky md:static z-[var(--z-chrome)] -mx-4 px-4 md:mx-0 md:px-0 print:hidden ${className}`}>
-      <div className="action-bar-inner flex items-center gap-3 p-2">
-        {secondary && <div className="flex-shrink-0">{secondary}</div>}
-        <div className="flex-1 min-w-0 [&>*]:w-full">{primary}</div>
+      <div className="action-bar-inner flex flex-wrap items-center gap-2 p-2">
+        {secondary && <div className="min-w-0 max-w-full">{secondary}</div>}
+        <div className="flex-1 min-w-32 [&>*]:w-full">{primary}</div>
       </div>
     </div>
   )

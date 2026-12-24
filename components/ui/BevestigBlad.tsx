@@ -41,7 +41,7 @@ export default function BevestigBlad({
               <Button
                 variant="secondary"
                 className="flex-1"
-                style={gevaar ? { color: 'var(--danger)', boxShadow: '0 0 0 1px var(--danger) inset' } : undefined}
+                style={gevaar ? { color: 'var(--chip-red-fg)', boxShadow: '0 0 0 1px var(--chip-red-fg) inset' } : undefined}
                 onClick={onBevestig}
               >
                 {bevestigLabel}

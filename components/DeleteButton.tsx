@@ -16,7 +16,7 @@ export default function DeleteButton({ label, confirmMessage, action }: Props) {
       <button
         type="submit"
         className="w-full py-3 rounded-xl font-semibold active:scale-[0.98] transition text-sm"
-        style={{ color: '#ef4444', border: '1px solid color-mix(in srgb, #ef4444 30%, transparent)', background: 'color-mix(in srgb, #ef4444 6%, transparent)' }}
+        style={{ color: 'var(--chip-red-fg)', border: '1px solid var(--panel-red-border)', background: 'var(--panel-red-bg)' }}
       >
         {label}
       </button>

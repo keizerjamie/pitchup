@@ -1020,7 +1020,7 @@ export default function TrainingPlanEditor({ eventId, initialDoelstelling, initi
                         {isVct && contentStep !== null && contentStep !== undefined && (
                           <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-surface-sunken text-muted">
                             {k.stap_override !== null ? `${t.trainingPlan.stepBadge} ${contentStep}` : (stepForCategory(o.categorie) || `${t.trainingPlan.stepBadge} ${contentStep}`)}
-                            {k.stap_override !== null && <span className="ml-1 opacity-60">{t.trainingPlan.manualSuffix}</span>}
+                            {k.stap_override !== null && <span className="ml-1">{t.trainingPlan.manualSuffix}</span>}
                           </span>
                         )}
                         {o.breedte_m && o.lengte_m && (

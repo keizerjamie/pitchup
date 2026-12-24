@@ -170,7 +170,7 @@ export default async function SettingsPage() {
                   <input type="radio" name="default_attendance" value="unknown" defaultChecked={defaultAttendance === 'unknown'} className="w-4 h-4 accent-[var(--faint)]" />
                   <div>
                     <div className="font-bold text-ink flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-full text-white flex items-center justify-center text-xs font-bold" style={{ background: 'var(--faint)' }}>?</span>
+                      <span className="w-6 h-6 rounded-full text-white flex items-center justify-center text-xs font-bold" style={{ background: 'var(--neutral-solid)' }}>?</span>
                       {t.settings.everyoneUnknown}
                     </div>
                     <div className="text-[13px] text-faint mt-0.5">{t.settings.everyoneUnknownHint}</div>

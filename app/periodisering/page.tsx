@@ -13,8 +13,8 @@ import { buttonClasses } from '@/components/ui/Button'
 // Solid bar colors matching each category's badge tint
 const BAR_COLORS: Record<string, string> = {
   partijen_groot: '#dc2626',
-  partijen_midden: '#ea580c',
-  partijen_klein: '#d97706',
+  partijen_midden: '#a3420c',
+  partijen_klein: '#92400e',
   sprints_weinig_rust: '#2563eb',
   sprints_veel_rust: '#4f46e5',
 }
@@ -143,7 +143,7 @@ export default async function PeriodizationPage() {
                           >
                             {t.periodization.categories[cat.key] ?? cat.label}
                             {currentSteps[cat.key] != null && (
-                              <span className="opacity-80"> · {t.periodization.step} {currentSteps[cat.key]}</span>
+                              <span> · {t.periodization.step} {currentSteps[cat.key]}</span>
                             )}
                           </span>
                         ))}

@@ -72,7 +72,7 @@ describe('BevestigBlad', () => {
     expect(annuleer.className).toContain('btn-primary')
     expect(bevestig.className).not.toContain('btn-danger')
     expect(bevestig.className).toContain('btn-secondary')
-    expect(bevestig.style.color).toBe('var(--danger)')
+    expect(bevestig.style.color).toBe('var(--chip-red-fg)')
     const knoppen = screen.getAllByRole('button').filter((b) => ['Ja, doen', 'Nee, laat maar'].includes(b.textContent ?? ''))
     expect(knoppen.map((b) => b.textContent)).toEqual(['Nee, laat maar', 'Ja, doen'])
     fireEvent.click(bevestig)

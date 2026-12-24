@@ -51,7 +51,7 @@ describe('Gast-badge', () => {
     expect(screen.getByText(nl.players.inactiveLabel)).toBeInTheDocument()
     const row = screen.getByText('Oud Gediende').closest('a') as HTMLElement
     expect(within(row).getByText(nl.players.guestBadge)).toBeInTheDocument()
-    expect(row.className).toContain('opacity-55')
+    expect(row.className).toContain('bg-surface-sunken')
   })
 })
 

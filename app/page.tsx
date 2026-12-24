@@ -28,7 +28,7 @@ import Begroeting from '@/components/dashboard/Begroeting'
 import WeekRegels from '@/components/dashboard/WeekRegels'
 import { hoofdkaartTeksten } from '@/components/dashboard/vandaag-teksten'
 
-const AVATAR_BG = ['#16a34a', '#14655c', '#0d3d38', '#1a6b63', '#0f766e', '#15803d']
+const AVATAR_BG = ['#166534', '#14655c', '#0d3d38', '#1a6b63', '#0f6b63', '#166347']
 // AANNAME A1 (goedgekeurd): backward-fetchhorizon voor To-do kandidaat-events —
 // ruim genoeg zodat wedstrijden/trainingen met een nog open taak niet gemist
 // worden, ook als hun event-datum ver vóór vandaag ligt (bv. late analyse-deadline).
@@ -468,7 +468,7 @@ export default async function DashboardPage() {
           staat alleen vanaf md: op mobiel neemt de contextuele FAB hem over. */}
       <PageHeader
         eyebrow={dateLine}
-        title={<><Begroeting labels={begroetingLabels} /> 👋</>}
+        title={<Begroeting labels={begroetingLabels} />}
         actions={canEdit(ctx, 'agenda') ? (
           <LinkButton href="/events/new" icon="add" className="max-md:hidden">{t.home.newEvent}</LinkButton>
         ) : undefined}
@@ -493,10 +493,11 @@ export default async function DashboardPage() {
             secondaryLabel={t.home.viewEvent}
           />
         ) : (
-          <div className="surface-card p-10 text-center flex flex-col items-center gap-3">
-            <span className="ms text-[40px] text-faint">calendar_month</span>
-            <p className="text-ink font-bold">{t.home.empty}</p>
-            <p className="text-faint text-sm">{t.home.emptyHint}</p>
+          <div className="surface-card p-5 sm:p-6 flex flex-col items-start gap-3">
+            <div className="flex gap-3 items-center min-w-0">
+              <span className="ms text-[28px] text-brand-accent shrink-0" aria-hidden="true">calendar_month</span>
+              <div><p className="text-ink font-bold">{t.home.empty}</p><p className="text-muted text-sm mt-1">{t.home.emptyHint}</p></div>
+            </div>
             <LinkButton href="/events/new" icon="add" className="mt-1">{t.home.newEvent}</LinkButton>
           </div>
         )}
@@ -522,7 +523,7 @@ export default async function DashboardPage() {
             }}
           />
 
-          <div className="grid grid-cols-2 gap-3.5">
+          <div className="dashboard-stats grid grid-cols-2 gap-3.5">
             <StatCard
               label={t.home.statAttendance}
               icon="trending_up"

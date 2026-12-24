@@ -110,7 +110,7 @@ export default function TeamsSection({ teams }: Props) {
                   onClick={() => openConfirm(team.teamId)}
                   disabled={isLoadingInfo}
                   aria-busy={isLoadingInfo}
-                  className="text-[12.5px] font-semibold text-danger flex-shrink-0 disabled:opacity-60 disabled:cursor-wait"
+                  className="text-[12.5px] font-semibold text-danger-text flex-shrink-0 disabled:opacity-60 disabled:cursor-wait"
                 >
                   {t.teamsBeheer.deleteTeam}
                   {isLoadingInfo && <span className="sr-only"> {t.teamsBeheer.loadingInfo}</span>}
@@ -119,7 +119,7 @@ export default function TeamsSection({ teams }: Props) {
             </div>
 
             {state.status === 'infoError' && (
-              <p className="text-[12px] font-semibold text-danger">{state.message}</p>
+              <p className="text-[12px] font-semibold text-danger-text">{state.message}</p>
             )}
 
             {state.status === 'confirm' && (

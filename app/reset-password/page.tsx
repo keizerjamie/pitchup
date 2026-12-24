@@ -45,7 +45,7 @@ export default function ResetPasswordPage() {
             )}
 
             <div>
-              <label className="block text-white/75 text-sm font-medium mb-1.5">{t.auth.newPassword}</label>
+              <label className="block text-white/90 text-sm font-medium mb-1.5">{t.auth.newPassword}</label>
               <input
                 name="password"
                 type="password"
@@ -53,7 +53,7 @@ export default function ResetPasswordPage() {
                 minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
                 autoFocus
-                className="w-full h-12 px-4 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+                className="w-full h-12 px-4 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-white/85 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
                 placeholder={t.auth.passwordMinLength}
               />
             </div>

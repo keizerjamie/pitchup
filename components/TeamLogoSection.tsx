@@ -130,7 +130,7 @@ export default function TeamLogoSection({ initialLogoUrl }: Props) {
             onClick={handleDelete}
             disabled={isPending}
             className="py-2.5 px-4 rounded-xl font-semibold text-[13px] active:scale-95 transition disabled:opacity-60"
-            style={{ color: '#ef4444', border: '1px solid color-mix(in srgb, #ef4444 30%, transparent)', background: 'color-mix(in srgb, #ef4444 6%, transparent)' }}
+            style={{ color: 'var(--chip-red-fg)', border: '1px solid var(--panel-red-border)', background: 'var(--panel-red-bg)' }}
           >
             {t.settings.logoRemove}
           </button>

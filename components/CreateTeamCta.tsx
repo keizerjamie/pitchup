@@ -64,7 +64,7 @@ export default function CreateTeamCta() {
           className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-soft)] bg-surface text-ink text-sm focus:outline-none focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/20"
         />
       </div>
-      {error && <p className="text-[12.5px] font-semibold text-danger text-left">{error}</p>}
+      {error && <p className="text-[12.5px] font-semibold text-danger-text text-left">{error}</p>}
       <button
         type="button"
         onClick={handleCreate}

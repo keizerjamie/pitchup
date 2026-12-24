@@ -67,7 +67,7 @@ export default function StafMemberRow({ lid }: { lid: StafLid }) {
           <button
             type="button"
             onClick={() => setConfirmOpen(true)}
-            className="text-[12.5px] font-semibold text-danger flex-shrink-0"
+            className="text-[12.5px] font-semibold text-danger-text flex-shrink-0"
           >
             {t.staf.removeMember}
           </button>
@@ -102,7 +102,7 @@ export default function StafMemberRow({ lid }: { lid: StafLid }) {
           </div>
         </div>
       )}
-      {error && <p className="text-[12px] font-semibold text-danger">{error}</p>}
+      {error && <p className="text-[12px] font-semibold text-danger-text">{error}</p>}
     </div>
   )
 }

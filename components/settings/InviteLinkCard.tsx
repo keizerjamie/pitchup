@@ -167,7 +167,7 @@ export default function InviteLinkCard({ initialActiveInvite }: Props) {
         </p>
       )}
 
-      {error && <p className="text-[12.5px] font-semibold text-danger">{error}</p>}
+      {error && <p className="text-[12.5px] font-semibold text-danger-text">{error}</p>}
 
       <div className="flex flex-col gap-1.5">
         {heeftActieveLink && <p className="text-[12px] text-faint">{t.staf.regenerateWarning}</p>}

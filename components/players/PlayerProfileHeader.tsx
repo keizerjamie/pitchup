@@ -41,7 +41,7 @@ export default function PlayerProfileHeader({ player, t, canEditSpelers = false 
       <h1 className="font-display text-[22px] font-bold text-center text-balance break-words max-w-[18ch]">
         {player.name}
       </h1>
-      <p className="text-[13px] font-semibold text-white/70">
+      <p className="text-[13px] font-semibold text-white/90">
         {t.players.positions[player.position] ?? player.position}
       </p>
 

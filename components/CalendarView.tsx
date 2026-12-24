@@ -76,15 +76,15 @@ export default function CalendarView({ events, attendanceMap, canEdit }: Props) 
   }
 
   return (
-    <div className="md:flex md:gap-5 md:items-start">
+    <div className="xl:flex xl:gap-5 xl:items-start">
       {/* Calendar column */}
       <div className="flex-1 min-w-0 flex flex-col gap-4">
         {/* Month navigation */}
         {/* flex-wrap: op desktop deelt deze kolom de breedte met "Aankomend";
             zonder omloop schoof "Nieuw event" daar onder (designronde 3). */}
         <div className="flex items-center justify-between gap-x-3 gap-y-2 flex-wrap flex-shrink-0">
-          <div className="flex items-center gap-3">
-            <h1 className="font-display text-[22px] lg:text-[28px] font-bold tracking-tight text-ink capitalize whitespace-nowrap">{monthLabel}</h1>
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
+            <h1 className="font-display text-[22px] lg:text-[28px] font-bold tracking-tight text-ink capitalize break-words">{monthLabel}</h1>
             <div className="flex gap-1.5 [--hit-slop-gap:6px]">
               <button type="button" onClick={() => shiftMonth(-1)} aria-label={t.calendar.prevMonth}
                 className="relative hit-slop w-9 h-9 rounded-full bg-surface flex items-center justify-center text-muted hover:text-ink transition-colors" style={{ border: '1px solid var(--border-soft)' }}>
@@ -96,7 +96,7 @@ export default function CalendarView({ events, attendanceMap, canEdit }: Props) 
               </button>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center flex-wrap gap-2">
             <button type="button" onClick={goToday}
               className="relative hit-slop h-9 px-3 rounded-full text-[13px] font-bold text-brand-accent hover:bg-surface-sunken transition-colors">
               {t.calendar.today}
@@ -122,7 +122,7 @@ export default function CalendarView({ events, attendanceMap, canEdit }: Props) 
         </div>
 
         {/* Desktop month grid */}
-        <div className="hidden md:flex md:flex-col surface-card p-3 lg:p-4">
+        <div className="hidden lg:flex lg:flex-col surface-card p-3 lg:p-4">
           <div className="grid grid-cols-7 gap-1.5 mb-1.5 flex-shrink-0">
             {weekdayLabels.map((w, i) => (
               <div key={i} className="text-center text-[11px] font-extrabold uppercase tracking-wide text-faint py-1">{w}</div>
@@ -137,10 +137,10 @@ export default function CalendarView({ events, attendanceMap, canEdit }: Props) 
                   const dayEvents = eventsByDate[d] ?? []
                   const dayNum = Number(d.slice(-2))
                   return (
-                    <div key={d} className="min-h-0 overflow-hidden rounded-xl p-1.5 flex flex-col gap-1"
+                    <div key={d} className="min-w-0 min-h-0 overflow-hidden rounded-md p-1.5 flex flex-col gap-1"
                       style={{
                         border: `1px solid ${isToday ? 'var(--primary)' : inMonth ? 'var(--border-soft)' : 'transparent'}`,
-                        background: inMonth ? 'var(--surface-sunken)' : 'transparent',
+                        background: inMonth ? 'var(--surface)' : 'var(--surface-sunken)',
                       }}>
                       <span className={cn(
                         'font-display text-[13px] font-bold w-6 h-6 flex items-center justify-center rounded-lg flex-shrink-0',
@@ -165,7 +165,7 @@ export default function CalendarView({ events, attendanceMap, canEdit }: Props) 
         </div>
 
         {/* Mobile agenda */}
-        <div className="md:hidden">
+        <div className="lg:hidden">
           {agendaDays.length === 0 ? (
             <div className="surface-card p-8 text-center">
               <p className="text-ink font-bold">{t.calendar.noEvents}</p>
@@ -193,7 +193,7 @@ export default function CalendarView({ events, attendanceMap, canEdit }: Props) 
       </div>
 
       {/* Desktop "upcoming" sidebar */}
-      <aside className="hidden md:flex md:flex-col md:w-[300px] md:flex-shrink-0 surface-card p-5 gap-4 self-start">
+      <aside className="hidden xl:flex xl:flex-col xl:w-[280px] xl:flex-shrink-0 surface-card p-5 gap-4 self-start">
         <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-faint">{t.calendar.upcoming}</span>
         {upcoming.length === 0 ? (
           <p className="text-faint text-sm">{t.calendar.noEvents}</p>
@@ -267,10 +267,10 @@ function AgendaRow({ event, t, stats }: { event: FootballEvent; t: Dict; stats?:
   const s = stats ?? { present: 0, total: 0 }
   return (
     <Link href={`/events/${event.id}`} className="block">
-      <div className="surface-card rounded-xl p-3 flex items-center gap-3 hover:bg-surface-sunken transition-colors">
+      <div className="surface-card p-3.5 flex items-center gap-3 hover:bg-surface-sunken transition-colors">
         <div className="flex-shrink-0 w-1.5 h-10 rounded-full" style={{ background: color }} />
         <div className="flex-1 min-w-0">
-          <div className="font-bold text-ink text-sm">{eventTitle(event, t)}</div>
+          <div className="font-bold text-ink text-[15px] break-words">{eventTitle(event, t)}</div>
           <div className="text-xs font-semibold text-faint flex items-center gap-2 flex-wrap">
             {event.time && <span>{formatTime(event.time)}</span>}
             {event.location && <span className="truncate">{event.location}</span>}

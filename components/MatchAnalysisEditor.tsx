@@ -10,7 +10,7 @@ import { goalsSum } from '@/lib/match-analysis.mjs'
 import { useDict } from '@/lib/i18n-context'
 import { useToast } from '@/components/ui/Toast'
 
-const AVATAR_BG = ['#16a34a', '#14655c', '#0d3d38', '#1a6b63', '#0f766e', '#15803d']
+const AVATAR_BG = ['#166534', '#14655c', '#0d3d38', '#1a6b63', '#0f6b63', '#166347']
 function initialsOf(name: string): string {
   const w = name.trim().split(/\s+/).filter(Boolean)
   if (w.length === 0) return '?'

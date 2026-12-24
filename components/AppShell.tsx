@@ -93,7 +93,8 @@ export default function AppShell({
         style={{ borderRight: '1px solid var(--border-soft)' }}
       >
         {/* Logo + team */}
-        <Link href="/" className="flex items-center gap-3 px-5 pt-6 pb-5">
+        <div className="flex items-center gap-3 px-5 pt-6 pb-5 min-w-0">
+          <Link href="/" className="flex-shrink-0" aria-label="Pitchup">
           <TeamLogo
             src={teamLogoUrl}
             size={40}
@@ -101,19 +102,20 @@ export default function AppShell({
             fallback={
               <div
                 className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 flex items-center justify-center"
-                style={{ background: 'var(--color-brand)', boxShadow: '0 8px 20px -8px rgba(13,61,56,.5)' }}
+                style={{ background: 'var(--color-brand)' }}
               >
                 <Image src="/logo.png" alt="Pitchup" width={40} height={40} />
               </div>
             }
           />
-          <div className="flex flex-col leading-tight min-w-0">
+          </Link>
+          <div className="flex flex-col leading-tight min-w-0 flex-1">
             <span className="font-display font-bold text-ink text-lg tracking-tight">Pitchup</span>
             {hasTeam && teamId && (
               <TeamSwitcher teams={teams} activeTeamId={teamId} variant="desktop" />
             )}
           </div>
-        </Link>
+        </div>
 
         <SidebarNav teamName={teamName} userEmail={userEmail} hasTeam={hasTeam} />
       </div>
@@ -124,15 +126,11 @@ export default function AppShell({
         style={{
           paddingTop: 'env(safe-area-inset-top)',
           borderBottom: '1px solid var(--border-soft)',
-          // Designronde 3: glas i.p.v. dicht vlak, net als de onderbalk —
-          // de inhoud scrollt er zichtbaar onderdoor.
-          background: 'color-mix(in srgb, var(--surface) 82%, transparent)',
-          backdropFilter: 'blur(18px) saturate(170%)',
-          WebkitBackdropFilter: 'blur(18px) saturate(170%)',
+          background: 'var(--surface)',
         }}
       >
-        <div className="flex items-center px-4 h-14 gap-3">
-          <Link href="/" className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center px-4 h-14 gap-3 min-w-0">
+          <Link href="/" className="flex items-center gap-2 flex-shrink-0" aria-label="Pitchup">
             <TeamLogo
               src={teamLogoUrl}
               size={32}
@@ -146,34 +144,21 @@ export default function AppShell({
                 </div>
               }
             />
-            <span className="font-display font-bold text-ink text-base tracking-tight flex-shrink-0">Pitchup</span>
           </Link>
-          {hasTeam && teamId && (
-            <TeamSwitcher teams={teams} activeTeamId={teamId} variant="mobile" />
-          )}
-          <ThemeToggle className="ml-auto" />
+          <div className="flex flex-col justify-center flex-1 min-w-0 leading-none">
+            <span className="font-display font-bold text-ink text-base tracking-tight">Pitchup</span>
+            {hasTeam && teamId && <TeamSwitcher teams={teams} activeTeamId={teamId} variant="mobile" />}
+          </div>
+          <ThemeToggle className="ml-auto shrink-0" />
         </div>
       </div>
 
       {/* ── Main content ── */}
       <div className="app-main md:ml-64">
-        <main className="min-h-screen pb-[calc(env(safe-area-inset-bottom)_+_160px)] md:pb-8 pt-[calc(env(safe-area-inset-top)_+_3.5rem)] md:pt-0">
+        <main className="app-screen min-h-screen pb-[calc(max(env(safe-area-inset-bottom),10px)_+_148px)] md:pb-8 pt-[calc(env(safe-area-inset-top)_+_3.5rem)] md:pt-0">
           {showEmptyState ? emptyState : <RouteTransition>{children}</RouteTransition>}
         </main>
       </div>
-
-      {/* Mobile bottom fade — laat de content naar de thema-achtergrond vervagen
-          richting de zwevende navigatiebalk, zodat er niets scherp leesbaar
-          achter/naast de balk doorschemert. Ligt boven de content maar onder de
-          nav (z-50) en de FAB (z-402); pointer-events uit zodat taps doorgaan. */}
-      <div
-        aria-hidden="true"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-[var(--z-chrome)] pointer-events-none"
-        style={{
-          height: 'calc(env(safe-area-inset-bottom, 0px) + 112px)',
-          background: 'linear-gradient(to top, var(--bg) 0%, var(--bg) 64%, transparent 100%)',
-        }}
-      />
 
       {showChrome && <Navigation />}
       {showChrome && <GlobalFab pathname={pathname} />}

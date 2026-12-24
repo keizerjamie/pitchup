@@ -51,16 +51,16 @@ export default function SidebarNav({
 
   return (
     <>
-      <nav className="flex-1 px-3 py-2 space-y-1">
+      <nav className="flex-1 px-3 py-2 space-y-1 min-h-0 overflow-y-auto">
         {items.map((item) => {
           const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold tracking-tight transition-colors duration-200 ${
+              className={`flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-semibold transition-colors duration-200 ${
                 active
-                  ? 'text-ink'
+                  ? 'text-brand-accent'
                   : 'text-muted hover:bg-surface-sunken hover:text-ink'
               }`}
               style={active ? { background: 'color-mix(in srgb, var(--primary) 12%, transparent)' } : undefined}
@@ -78,7 +78,7 @@ export default function SidebarNav({
       {/* User chip + logout */}
       <div className="px-3 pb-5 pt-2">
         <div
-          className="flex items-center gap-3 p-2.5 rounded-2xl bg-surface-sunken"
+          className="flex items-center gap-3 p-2.5 rounded-xl bg-surface-sunken"
           style={{ border: '1px solid var(--border-soft)' }}
         >
           <div

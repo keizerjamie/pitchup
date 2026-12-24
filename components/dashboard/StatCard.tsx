@@ -26,14 +26,14 @@ export default function StatCard({
   const inner = (
     <>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-faint leading-[1.35]">{label}</span>
+        <span className="text-[12px] font-semibold text-muted leading-snug min-w-0 break-words">{label}</span>
         {typeof icon === 'string' ? (
-          <span className="ms text-[19px] text-brand-accent">{icon}</span>
+          <span className="ms text-[19px] text-brand-accent shrink-0">{icon}</span>
         ) : (
           <span className="text-brand-accent flex-shrink-0">{icon}</span>
         )}
       </div>
-      <div className="font-display text-[32px] font-bold text-ink leading-none">
+      <div className="font-display text-[32px] tabular-nums font-bold text-ink leading-none">
         {value}
         {unit && <span className="text-[18px] text-faint font-bold"> {unit}</span>}
       </div>
@@ -45,7 +45,7 @@ export default function StatCard({
   // NB: de caption-span in de "Actieve spelers"-tegel wordt in
   // gastspelers.acceptance.test.tsx gevonden via `span.text-[11.5px]` — het
   // label hierboven mag dus nooit óók 11.5px worden.
-  const base = 'surface-card p-[17px] flex flex-col gap-2.5 h-full'
+  const base = 'surface-card min-w-0 p-4 flex flex-col gap-2.5 h-full'
   if (href) {
     return (
       <Link href={href} className={`${base} transition-[background-color,transform] active:scale-[0.99]`}>

@@ -11,14 +11,14 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'warn
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap select-none ' +
+  'action-button inline-flex items-center justify-center gap-2 rounded-xl font-semibold text-center min-w-0 max-w-full select-none ' +
   'transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] ' +
   'disabled:opacity-50 disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:pointer-events-none'
 
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'relative hit-slop h-9 px-3.5 text-[13px]',
-  md: 'h-11 px-5 text-sm',
-  lg: 'h-12 px-6 text-[15px]',
+  sm: 'relative hit-slop min-h-9 px-3.5 text-[13px] py-1.5',
+  md: 'min-h-11 px-4 py-2 text-sm',
+  lg: 'min-h-12 px-5 py-2.5 text-[15px]',
 }
 
 const VARIANTS: Record<ButtonVariant, string> = {
@@ -53,7 +53,7 @@ interface CommonProps {
 
 function Icon({ icon }: { icon: CommonProps['icon'] }) {
   if (!icon) return null
-  if (typeof icon === 'string') return <span className="ms text-[1.25em] -ml-0.5" aria-hidden="true">{icon}</span>
+  if (typeof icon === 'string') return <span className="ms text-[1.25em] -ml-0.5 shrink-0" aria-hidden="true">{icon}</span>
   return <span className="inline-flex -ml-0.5" aria-hidden="true">{icon}</span>
 }
 

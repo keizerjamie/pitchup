@@ -270,7 +270,7 @@ export default function TeamSwitcher({ teams, activeTeamId, variant }: Props) {
         {teams.map(itemRow)}
       </div>
       {error && (
-        <div className="px-4 py-2 text-[12.5px] font-semibold text-danger">{error}</div>
+        <div className="px-4 py-2 text-[12.5px] font-semibold text-danger-text">{error}</div>
       )}
       {createBlock}
     </>

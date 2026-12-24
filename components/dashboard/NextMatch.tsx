@@ -22,18 +22,18 @@ export default function NextMatch({ match, t, vandaag }: { match: FootballEvent 
   return (
     <Link
       href={match ? `/events/${match.id}` : '/events/new'}
-      className="surface-card p-[17px] flex flex-col gap-2.5 h-full transition-[background-color,transform] active:scale-[0.99]"
+      className="surface-card min-w-0 p-4 flex flex-col gap-2.5 h-full transition-[background-color,transform] active:scale-[0.99]"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-faint leading-[1.35]">{t.home.nextMatch}</span>
+        <span className="text-[12px] font-semibold text-muted leading-snug min-w-0 break-words">{t.home.nextMatch}</span>
         <span className="ms text-[19px] text-brand-accent">emoji_events</span>
       </div>
       <div
-        className={`font-display text-[20px] font-bold leading-tight truncate ${match ? 'text-ink' : 'text-faint'}`}
+        className={`font-display text-[20px] font-bold leading-tight break-words ${match ? 'text-ink' : 'text-faint'}`}
       >
         {match ? `${t.lineup.vsLabel} ${match.opponent ?? '?'}` : '—'}
       </div>
-      <span className="text-[11.5px] font-semibold text-faint truncate">{sub}</span>
+      <span className="text-[11.5px] font-semibold text-faint break-words">{sub}</span>
     </Link>
   )
 }

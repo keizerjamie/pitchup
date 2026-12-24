@@ -9,7 +9,7 @@ import { telAanwezigheid } from '@/lib/aanwezigheid-telling'
 import { sorteerAanwezigheidslijst } from '@/lib/aanwezigheid-volgorde'
 import { useRijOpslag } from '@/lib/use-rij-opslag'
 
-const AVATAR_BG = ['#16a34a', '#14655c', '#0d3d38', '#1a6b63', '#0f766e', '#15803d']
+const AVATAR_BG = ['#166534', '#14655c', '#0d3d38', '#1a6b63', '#0f6b63', '#166347']
 function initialsOf(name: string): string {
   const w = name.trim().split(/\s+/).filter(Boolean)
   if (w.length === 0) return '?'
@@ -119,7 +119,7 @@ export default function TrainingAttendance({ eventId, players, initialStatuses, 
                     // klikbare knoppen zonder Aanwezigheid-recht.
                     <span
                       className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white"
-                      style={{ background: s === 'present' ? 'var(--primary)' : s === 'absent' ? '#dc2626' : s === 'injured' ? 'var(--danger)' : 'var(--faint)' }}
+                      style={{ background: s === 'present' ? 'var(--primary)' : s === 'absent' ? '#dc2626' : s === 'injured' ? 'var(--danger)' : 'var(--neutral-solid)' }}
                     >
                       {s === 'present' ? t.event.presentStat : s === 'absent' ? t.event.absentStat : s === 'injured' ? t.event.injuredStat : t.event.unknownStat}
                     </span>

@@ -73,8 +73,8 @@ export default function DashboardHero({
 
   return (
     <div
-      className="rounded-[22px] overflow-hidden relative p-[18px] lg:px-7 lg:py-6 text-white transition-transform active:scale-[0.99] lg:active:scale-100"
-      style={{ background: 'linear-gradient(125deg,#0a2e2a 0%,#0d3d38 45%,#14655c 100%)' }}
+      className="rounded-[14px] overflow-hidden relative p-[18px] lg:px-7 lg:py-6 text-white transition-transform active:scale-[0.99] lg:active:scale-100"
+      style={{ background: '#133c2c' }}
     >
       <div
         aria-hidden="true"
@@ -110,12 +110,12 @@ export default function DashboardHero({
         href={secondaryHref}
         aria-label={secondaryLabel}
         data-testid="hero-tile-link"
-        className="lg:hidden absolute inset-0 z-[1] rounded-[22px]"
+        className="lg:hidden absolute inset-0 z-[1] rounded-[14px]"
       />
 
       {/* ── Mobile (compact) ── */}
       <div className="lg:hidden relative flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span
             className="text-[10px] font-extrabold tracking-[.12em] uppercase px-2.5 py-1 rounded-full"
             style={chipStijl}
@@ -158,7 +158,7 @@ export default function DashboardHero({
           )}
           <Link
             href={primaryHref}
-            className="relative z-[2] h-9 rounded-full px-4 flex items-center gap-1.5 text-[12.5px] font-bold text-white"
+            className="relative z-[2] min-h-11 rounded-xl px-4 py-2 flex items-center gap-1.5 text-[12.5px] font-bold text-white"
             style={{ background: 'var(--primary)' }}
           >
             <span className="ms text-[17px]">{primaryIcon}</span>
@@ -206,7 +206,7 @@ export default function DashboardHero({
           <div className="flex gap-2.5 mt-1 flex-wrap">
             <Link
               href={primaryHref}
-              className="h-11 rounded-full px-5 flex items-center gap-2 text-[14px] font-bold text-white"
+              className="min-h-11 rounded-xl px-5 py-2 flex items-center gap-2 text-[14px] font-bold text-white"
               style={{ background: 'var(--primary)' }}
             >
               <span className="ms text-[20px]">{primaryIcon}</span>
@@ -214,7 +214,7 @@ export default function DashboardHero({
             </Link>
             <Link
               href={secondaryHref}
-              className="h-11 rounded-full px-5 flex items-center gap-2 text-[14px] font-bold text-white"
+              className="min-h-11 rounded-xl px-5 py-2 flex items-center gap-2 text-[14px] font-bold text-white"
               style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.22)' }}
             >
               <span className="ms text-[20px]">groups</span>

@@ -487,7 +487,7 @@ export default function LineupBuilder({ eventId, players, eligiblePlayerIds, kit
                         ? wearsKit
                           ? ''
                           : 'bg-white text-[#0d3d38] shadow-[0_2px_8px_rgba(0,0,0,0.35),0_0_0_2px_rgba(255,255,255,0.9)]'
-                        : 'bg-white/10 text-white/50 border border-dashed border-white/35'
+                        : 'bg-white/10 text-white border border-dashed border-white/60'
                   }`}
                   style={isImpact
                     ? { ...kitStyle, animation: 'poppetje-inslag 520ms cubic-bezier(0.22,1.2,0.36,1) both' }
@@ -498,7 +498,7 @@ export default function LineupBuilder({ eventId, players, eligiblePlayerIds, kit
                 <div
                   key={`naam-${impactKey}`}
                   style={isImpact ? { animation: 'poppetje-naam 420ms 140ms ease-out both' } : undefined}
-                  className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md text-center max-w-[60px] truncate leading-tight ${hasPlayer ? 'bg-black/45 text-white' : 'bg-black/20 text-white/55'}`}>
+                  className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md text-center max-w-[60px] truncate leading-tight ${hasPlayer ? 'bg-black/45 text-white' : 'bg-black/60 text-white'}`}>
                   {hasPlayer ? getPlayerName(pos.player_id) : pos.position_label}
                 </div>
               </button>
@@ -539,7 +539,7 @@ export default function LineupBuilder({ eventId, players, eligiblePlayerIds, kit
             }
 
             const cardStyle: React.CSSProperties = {
-              background: 'rgba(250,250,253,0.90)',
+              background: '#fafafc',
               backdropFilter: 'blur(60px) saturate(200%) brightness(1.04)',
               WebkitBackdropFilter: 'blur(60px) saturate(200%) brightness(1.04)',
               border: '1px solid rgba(255,255,255,0.95)',
@@ -592,11 +592,11 @@ export default function LineupBuilder({ eventId, players, eligiblePlayerIds, kit
                   <div style={{ fontSize: accent ? 13 : 12, fontWeight: accent ? 600 : 500, color: '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {p.name.split(' ')[0]}
                   </div>
-                  <div style={{ fontSize: 10, color: '#9ca3af' }}>
+                  <div style={{ fontSize: 10, color: '#46514b' }}>
                     {POSITION_ABBREVIATIONS[p.position] ?? p.position}{formSuffix}
                   </div>
                 </span>
-                {accent && <span style={{ fontSize: 12, color: '#d97706', flexShrink: 0 }}>★</span>}
+                {accent && <span style={{ fontSize: 12, color: '#92400e', flexShrink: 0 }}>★</span>}
               </button>
               )
             }
@@ -606,7 +606,7 @@ export default function LineupBuilder({ eventId, players, eligiblePlayerIds, kit
                 <div style={cardStyle}>
                   {/* Header */}
                   <div style={{ padding: '8px 12px 6px', borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: '#46514b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                       {slotPos.position_label}{slotPos.position_number ? ` · #${slotPos.position_number}` : ''}
                     </div>
                     <div style={{ fontSize: 12, fontWeight: 600, color: '#374151', marginTop: 1 }}>
@@ -633,7 +633,7 @@ export default function LineupBuilder({ eventId, players, eligiblePlayerIds, kit
 
                   {/* Empty state */}
                   {availablePlayers.length === 0 && (
-                    <div style={{ padding: '12px', textAlign: 'center', fontSize: 12, color: '#9ca3af' }}>
+                    <div style={{ padding: '12px', textAlign: 'center', fontSize: 12, color: '#46514b' }}>
                       {t.lineup.allAssigned}
                     </div>
                   )}
@@ -644,7 +644,7 @@ export default function LineupBuilder({ eventId, players, eligiblePlayerIds, kit
                       onClick={() => assignPlayer(null)}
                       style={{
                         width: '100%', padding: '8px 12px', fontSize: 12, fontWeight: 600,
-                        color: '#dc2626', background: 'rgba(220,38,38,0.06)',
+                        color: '#991b1b', background: 'rgba(220,38,38,0.06)',
                         borderTop: '1px solid rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer',
                         display: 'block', textAlign: 'center',
                       }}
@@ -677,7 +677,7 @@ export default function LineupBuilder({ eventId, players, eligiblePlayerIds, kit
       {canEdit && (
         <button onClick={handleSave} disabled={isPending}
           className="w-full py-3 rounded-xl font-bold text-white transition active:scale-[0.98]"
-          style={{ background: saved ? '#22c55e' : isPending ? 'var(--faint)' : 'var(--primary)' }}>
+          style={{ background: saved ? '#166534' : isPending ? 'var(--neutral-solid)' : 'var(--primary)' }}>
           {saved ? t.lineup.saved : isPending ? t.lineup.saving : t.lineup.save}
         </button>
       )}

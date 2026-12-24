@@ -42,7 +42,7 @@ export default function InviteRegisterForm({ token }: { token: string }) {
         <div className="flex flex-col items-center mb-8">
           <Image src="/logo.png" alt="Pitchup" width={64} height={64} className="rounded-2xl mb-4" />
           <h1 className="text-2xl font-bold text-white text-balance">Pitchup</h1>
-          <p className="text-white/75 text-sm mt-1">{t.invite.createAccount}</p>
+          <p className="text-white/90 text-sm mt-1">{t.invite.createAccount}</p>
         </div>
 
         <form action={action} className="space-y-4">
@@ -55,16 +55,16 @@ export default function InviteRegisterForm({ token }: { token: string }) {
           )}
 
           <div>
-            <label className="block text-white/75 text-sm font-medium mb-1.5">{t.auth.email}</label>
+            <label className="block text-white/90 text-sm font-medium mb-1.5">{t.auth.email}</label>
             <input name="email" type="email" required autoComplete="email"
-              className="w-full h-12 px-4 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+              className="w-full h-12 px-4 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-white/85 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
               placeholder={t.auth.emailPlaceholder} />
           </div>
 
           <div>
-            <label className="block text-white/75 text-sm font-medium mb-1.5">{t.auth.password}</label>
+            <label className="block text-white/90 text-sm font-medium mb-1.5">{t.auth.password}</label>
             <input name="password" type="password" required autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH}
-              className="w-full h-12 px-4 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+              className="w-full h-12 px-4 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-white/85 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
               placeholder={t.auth.passwordMinLength} />
           </div>
 

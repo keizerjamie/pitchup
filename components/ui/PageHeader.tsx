@@ -46,15 +46,17 @@ export function HeaderBackButton({ fallback, className = '' }: { fallback: strin
 
 export default function PageHeader({ title, subtitle, eyebrow, backFallback, badge, actions, menu, className = '' }: Props) {
   return (
-    <header className={`flex items-start gap-3 ${className}`}>
-      {backFallback && <HeaderBackButton fallback={backFallback} className="-ml-1 mt-0.5" />}
-      <div className="flex-1 min-w-0 pt-0.5">
-        {eyebrow && <p className="eyebrow mb-1">{eyebrow}</p>}
-        <h1 className="page-title">{title}</h1>
-        {subtitle && <p className="mt-1 text-[13.5px] font-medium text-faint">{subtitle}</p>}
+    <header className={`page-header ${className}`}>
+      <div className="page-header-heading">
+        {backFallback && <HeaderBackButton fallback={backFallback} className="-ml-1 mt-0.5" />}
+        <div className="flex-1 min-w-0 pt-0.5">
+          {eyebrow && <p className="eyebrow mb-1">{eyebrow}</p>}
+          <h1 className="page-title">{title}</h1>
+          {subtitle && <p className="mt-1 text-sm font-medium text-faint break-words">{subtitle}</p>}
+        </div>
       </div>
       {(badge || actions || (menu && menu.length > 0)) && (
-        <div className="flex items-center gap-2 flex-shrink-0 mt-0.5">
+        <div className="page-header-actions mt-0.5">
           {badge}
           {actions}
           {menu && <OverflowMenu items={menu} />}

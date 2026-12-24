@@ -14,7 +14,7 @@
   --color-accent: #14b8a6;
   /* Donkere variant van dezelfde teal, uitsluitend als ACHTERGROND onder witte
      tekst (4.52:1). --color-accent zelf haalt daar maar 2.49:1. */
-  --color-accent-strong: #0e8578;
+  --color-accent-strong: #0d6b60;
   --color-accent-green: #4ade80;
 
   /* Redesign semantic tokens. Values point at runtime CSS variables (below)
@@ -38,6 +38,7 @@
   --color-warning: var(--warning);
   --color-warning-text: var(--warning-text);
   --color-danger: var(--danger);
+  --color-danger-text: var(--chip-red-fg);
   --color-event-match: var(--event-match);
   --color-event-training: var(--event-training);
   /* Statuspanelen. Gebruik als drietal: `bg-panel-red border-panel-red-edge
@@ -83,42 +84,44 @@
    datum zaten op 2.49–3.58:1. Voor grafiek-objecten geldt 3:1 in plaats van
    4.5:1 — die gebruiken bewust --brand-accent, zie .chart-stroke-primary. */
 :root {
-  --ink: #0a2e2a;
-  --primary: #12883e;
-  --primary-strong: #14655c;
-  --muted: #3f615b;
-  --faint: #576f6a;
+  --ink: #17221e;
+  --primary: #176b48;
+  --primary-strong: #176348;
+  --muted: #35433b;
+  --faint: #414f47;
   --surface: #ffffff;
-  --surface-sunken: #f6faf8;
-  --border-soft: #e0ebe7;
-  --bg: #e5ede9;
-  --bg-glow: #f0f6f3;
-  --track: #eaf2ee;
+  --surface-sunken: #f3f5f4;
+  --border-soft: #dce4df;
+  --bg: #f6f7f6;
+  --bg-glow: #f6f7f6;
+  --track: #e5eae7;
   /* Rand + inset-highlight van .glass-card. Zelfde waarden als de hexen die
      eerder hard in die regel stonden, nu themabaar (zie het dark-blok). */
   --glass-border: rgba(255, 255, 255, 0.82);
   --glass-highlight: rgba(255, 255, 255, 0.95);
   --brand-btn: #0d3d38;
-  --brand-accent: #107b38;
+  --brand-accent: #176b48;
   /* Oranje accent voor "nog te doen"-acties (bv. analyse nog niet ingevuld).
      Constant over beide thema's — het is een knop-achtergrond met witte tekst,
      net als --primary. Was #ea580c: dat haalde met wit maar 3.56:1. */
-  --warning: #c04809;
+  --warning: #a3420c;
   /* Dezelfde oranje als TEKST/icoon op een oppervlak. Moet wél met het thema
      mee: --warning zelf haalt op de donkere --surface maar 2.4:1. */
-  --warning-text: #b94509;
+  --warning-text: #963b0c;
   /* Rood voor destructieve acties als knop-achtergrond onder witte tekst
      (6.47:1). Vervangt de losse bg-red-500 (3.76:1) / bg-red-700 die door de
      app verspreid stonden. */
   --danger: #b91c1c;
+  /* Vaste donkere achtergrond voor witte tekst, ook in dark mode. */
+  --neutral-solid: #47574d;
   /* Wedstrijd vs. training. Stonden eerder als kale Tailwind bg-blue-600 /
      bg-green-600 in app/events/new en app/events/bulk — buiten elk token, dus
      ook buiten dark mode. Beide dragen witte tekst: 5.17:1 en 4.55:1. */
-  --event-match: #2563eb;
-  --event-training: #12883e;
+  --event-match: #1d4ed8;
+  --event-training: #176b48;
   --chip-green-fg: #14655c;
-  --chip-red-fg: #b91c1c;
-  --chip-amber-fg: #b45309;
+  --chip-red-fg: #991b1b;
+  --chip-amber-fg: #92400e;
 
   /* Statuspanelen (foutmelding, waarschuwing, bevestiging). Stonden eerder als
      kale Tailwind-drietallen — `bg-red-50 border-red-200 text-red-700` en
@@ -133,15 +136,17 @@
   --panel-amber-bg: #fffbeb;  --panel-amber-border: #fde68a;  --panel-amber-fg: var(--chip-amber-fg);
   --panel-green-bg: #f0fdf4;  --panel-green-border: #bbf7d0;  --panel-green-fg: var(--chip-green-fg);
   --panel-orange-bg: #fff7ed; --panel-orange-border: #fed7aa; --panel-orange-fg: var(--warning-text);
-  --panel-blue-bg: #eff6ff;   --panel-blue-border: #bfdbfe;   --panel-blue-fg: #2563eb;
-  --panel-purple-bg: #faf5ff; --panel-purple-border: #e9d5ff; --panel-purple-fg: #7e22ce;
+  --panel-blue-bg: #eff6ff;   --panel-blue-border: #bfdbfe;   --panel-blue-fg: #1d4ed8;
+  --panel-purple-bg: #faf5ff; --panel-purple-border: #e9d5ff; --panel-purple-fg: #6b21a8;
   /* Paars als KNOP-achtergrond onder witte tekst (6.98:1). Constant over beide
      thema's, net als --primary en --warning. */
   --panel-purple-solid: #7e22ce;
 
-  /* Designronde 3: kaartvorm. */
-  --radius-card: 22px;
-  --shadow-card: 0 1px 2px rgba(10, 46, 42, 0.04), 0 12px 32px -18px rgba(10, 46, 42, 0.22);
+  /* Leesbaarheid: normale en secundaire tekst zijn bewust donkerder dan
+     het vorige ontwerp; geen transparantie over reeds gedempte tekst. */
+  /* Rustig, compact kaartprofiel voor de moderne interface. */
+  --radius-card: 14px;
+  --shadow-card: 0 1px 2px rgba(20, 32, 24, 0.05);
 }
 
 /* Z-index-ladder voor alles wat op paginaniveau zweeft. Vóór 2026-08-23 stonden
@@ -170,28 +175,28 @@
 /* Dark theme — flips every runtime token above. Set on <html> by the
    no-FOUC script in layout.tsx and toggled by ThemeToggle. */
 :root[data-theme='dark'] {
-  --ink: #eaf4f1;
-  --muted: #9fc2bb;
-  --faint: #8aa8a2;
+  --ink: #edf2ef;
+  --muted: #d3ddd6;
+  --faint: #bdcbc2;
   /* --primary-strong ONTBRAK hier. Hij bleef daardoor op de lichte #14655c
      staan, die op --surface maar 1.75:1 haalt — de instellingen-iconen
      (text-primary-strong in app/settings/page.tsx) waren in dark mode
      praktisch onzichtbaar. */
-  --primary-strong: #7fd8cd;
+  --primary-strong: #8cdbb4;
   --warning-text: #fb923c;
-  --surface: #0d3d38;
-  --surface-sunken: #0a2e2a;
-  --border-soft: rgba(255, 255, 255, 0.08);
-  --bg: #06231f;
-  --bg-glow: #0a332c;
-  --track: rgba(255, 255, 255, 0.10);
+  --surface: #1c2420;
+  --surface-sunken: #151c18;
+  --border-soft: #303b34;
+  --bg: #111714;
+  --bg-glow: #111714;
+  --track: #354139;
   /* Op donker moet de glasrand een subtiele lichtlijn zijn, geen witte omlijning;
      de inset-highlight bijna weg — 0.95 wit gaf boven aan de kaart een felle
      streep over het donkere oppervlak. */
   --glass-border: rgba(255, 255, 255, 0.10);
   --glass-highlight: rgba(255, 255, 255, 0.05);
-  --brand-btn: #12883e;
-  --brand-accent: #4ade80;
+  --brand-btn: #176b48;
+  --brand-accent: #72d6a0;
   --chip-green-fg: #4ade80;
   --chip-red-fg: #fb8a8a;
   --chip-amber-fg: #fbbf24;
@@ -209,7 +214,7 @@
   --panel-purple-bg: rgba(196, 165, 245, 0.10); --panel-purple-border: rgba(196, 165, 245, 0.28);
   --panel-purple-fg: #c4a5f5;
 
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 14px 32px -20px rgba(0, 0, 0, 0.6);
+  --shadow-card: none;
 }
 
 /* Grafiekkleuren voor recharts (components/inzichten/*) — als CSS-klassen in
@@ -263,8 +268,7 @@ html {
 }
 
 body {
-  background: radial-gradient(1200px 600px at 20% -5%, var(--bg-glow), var(--bg));
-  background-attachment: fixed;
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body), system-ui, sans-serif;
 }
@@ -314,10 +318,7 @@ body {
 }
 
 /* Standard content card surface (white, soft border, gentle shadow). */
-/* Designronde 3: grotere radius en een zachtere, diepere schaduw in plaats van
-   de harde onderrand — leest moderner en laat kaarten minder "op elkaar
-   gestapeld" ogen. In dark mode is de schaduw nagenoeg onzichtbaar; daar
-   draagt de lichtrand (--border-soft) de afbakening. */
+/* Rustige afbakening zonder zware schaduwen; in dark mode alleen de rand. */
 .surface-card {
   background: var(--surface);
   border: 1px solid var(--border-soft);
@@ -342,30 +343,6 @@ body {
   .team-switcher-trigger:hover:not(:disabled) {
     background: var(--surface-sunken);
   }
-}
-
-/* Decorative background blobs — give glass elements something to blur */
-body::before {
-  content: '';
-  position: fixed;
-  top: -180px;
-  right: -120px;
-  width: 640px;
-  height: 640px;
-  background: radial-gradient(circle at center, rgba(20,184,166,0.10) 0%, transparent 65%);
-  pointer-events: none;
-  z-index: 0;
-}
-body::after {
-  content: '';
-  position: fixed;
-  bottom: -120px;
-  left: -100px;
-  width: 560px;
-  height: 560px;
-  background: radial-gradient(circle at center, rgba(13,61,56,0.08) 0%, transparent 65%);
-  pointer-events: none;
-  z-index: 0;
 }
 
 /* ─────────────────────────────────────────────────
@@ -412,7 +389,7 @@ body::after {
 ───────────────────────────────────────────────── */
 .btn-primary {
   background: var(--primary);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 6px 16px -8px color-mix(in srgb, var(--primary) 70%, transparent);
+  box-shadow: none;
 }
 .btn-danger {
   background: var(--danger);
@@ -420,7 +397,7 @@ body::after {
 }
 .btn-match {
   background: var(--event-match);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 6px 16px -8px color-mix(in srgb, var(--event-match) 70%, transparent);
+  box-shadow: none;
 }
 .btn-warning {
   background: var(--warning);
@@ -452,6 +429,7 @@ body::after {
 .btn-warning:focus-visible,
 .btn-match:focus-visible,
 .btn-ghost:focus-visible { border-radius: 9999px; }
+.action-button:focus-visible { border-radius: 12px; }
 
 /* Paginatitel en eyebrow-label (conventie uit designsprint 2, nu als klasse). */
 .page-title {
@@ -500,12 +478,10 @@ body::after {
   bottom: calc(max(env(safe-area-inset-bottom), 10px) + 62px + 10px);
 }
 .action-bar-inner {
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  background: var(--surface);
   border: 1px solid var(--border-soft);
-  border-radius: 9999px;
-  box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.35);
+  border-radius: 14px;
+  box-shadow: 0 4px 12px -8px rgba(0, 0, 0, 0.24);
 }
 /* Mobiel: een gefocust veld (browser scrolt het "in beeld") mag niet onder de
    plakkende balk of de onderbalk eindigen. Scroll-padding = onderbalk-offset
@@ -516,6 +492,27 @@ body::after {
   html:has(.action-bar) {
     scroll-padding-bottom: calc(max(env(safe-area-inset-bottom), 10px) + 62px + 10px + 66px + 16px);
   }
+}
+
+/* Modern layout: a predictable title column and action row, including long
+   translations. No overflow masking: every control stays reachable. */
+.page-header { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+.page-header-heading { display: flex; align-items: flex-start; gap: 12px; flex: 1 1 12rem; min-width: 0; }
+.page-header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; max-width: 100%; margin-inline-start: auto; }
+.page-header-actions > * { min-width: 0; max-width: 100%; }
+.app-main { min-width: 0; }
+.app-screen { min-height: 100dvh; }
+.app-nav-dock { background: var(--surface); border-top: 1px solid var(--border-soft); }
+.app-nav-control { min-width: 0; }
+.app-nav-control .nav-icon { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; min-width: 40px; border-radius: 9px; }
+.app-nav-control.active .nav-icon { background: color-mix(in srgb, var(--brand-accent) 13%, transparent); }
+@media (max-width: 767px) {
+  .app-screen { scroll-margin-block: 70px 96px; }
+  html { scroll-padding-top: calc(env(safe-area-inset-top) + 70px); scroll-padding-bottom: calc(max(env(safe-area-inset-bottom), 10px) + 78px); }
+  .page-header-heading { flex-basis: 10rem; }
+}
+@media (max-width: 359px) {
+  .dashboard-stats { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Instellingen (app/settings/page.tsx): ankernavigatie plakt onder de
@@ -546,6 +543,17 @@ body::after {
     font-size: 16px;
   }
 }
+
+/* Op iOS verlaagt Safari anders de leesbaarheid van uitgeschakelde/alleen-lezen
+   invoer. Behoud de waarde zichtbaar, zonder de disabled-status te veranderen. */
+input[readonly], textarea[readonly] { opacity: 1; }
+input:disabled:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea:disabled, select:disabled {
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+  cursor: not-allowed;
+}
+input::placeholder, textarea::placeholder { opacity: 1; }
+.app-screen input::placeholder, .app-screen textarea::placeholder { color: var(--faint); }
 
 /* Geen 300ms-tikvertraging / dubbeltik-zoom op knoppen en links. */
 a, button, input, select, textarea, label, [role="button"] {
