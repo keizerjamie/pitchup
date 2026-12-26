@@ -260,21 +260,21 @@ export default async function EventDetailPage({ params }: Props) {
       />
 
       {stapper && <WedstrijdStapper data={stapper} t={t} />}
+      {isTraining && <nav aria-label={t.event.training} className="flex border-b border-[var(--border-soft)]">
+        <Link href={`/events/${id}`} aria-current="page" className="pitchup-tab flex-1 text-center">{t.event.attendance}</Link>
+        <Link href={`/events/${id}/training-plan`} className="pitchup-tab flex-1 text-center">{t.event.trainingPlan}</Link>
+      </nav>}
 
       {/* Desktop: acties + notities links, aanwezigheid rechts (designronde 3;
           stond als één smalle kolom met veel lege ruimte). Mobiel: zelfde volgorde
           als voorheen. */}
-      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:items-start">
-        <div className="flex flex-col gap-4 min-w-0">
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:items-start">
+        <div className={`flex flex-col gap-4 min-w-0 ${isTraining ? 'order-2 lg:order-1' : ''}`}>
           {/* Wedstrijd: één "Volgende: selectie" i.p.v. drie actiekaarten; de
               stapper erboven toont de voortgang. Training en meting houden
               hun eigen kaart. */}
           {stapper && <VolgendeStap data={stapper} t={t} />}
-          {isTraining && (
-            <ActionCard href={`/events/${id}/training-plan`} done={hasTrainingPlan} icon="assignment"
-              title={t.event.trainingPlan} hint={t.event.trainingPlanHint}
-              viewLabel={t.event.trainingPlanView} viewHint={t.event.trainingPlanViewHint} cta={t.event.trainingPlanCta} />
-          )}
+          {isTraining && <p className="text-sm text-muted">{hasTrainingPlan ? t.event.trainingPlanViewHint : t.event.trainingPlanHint}</p>}
           {/* Notes */}
           {event.notes && (
             <div className="surface-card p-4">
@@ -306,58 +306,11 @@ export default async function EventDetailPage({ params }: Props) {
             />
           )}
         </div>
-        <div className="min-w-0">
+        <div className={`min-w-0 ${isTraining ? 'order-1 lg:order-2' : ''}`}>
           {/* Attendance (stat cards + list) */}
           <TrainingAttendance eventId={id} players={allPlayers} initialStatuses={initialStatuses} canEdit={canEdit(ctx, 'aanwezigheid')} />
         </div>
       </div>
     </div>
-  )
-}
-
-function ActionCard({
-  href, done, icon, title, hint, viewLabel, viewHint, cta,
-}: {
-  href: string; done: boolean; icon: string; title: string; hint: string
-  viewLabel: string; viewHint: string; cta: string
-}) {
-  if (done) {
-    return (
-      <Link href={href} className="surface-card rounded-2xl p-4 flex items-center gap-4 hover:bg-surface-sunken transition-colors"
-        style={{ borderColor: 'color-mix(in srgb, var(--primary) 45%, var(--border-soft))' }}>
-        <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
-          style={{ background: 'color-mix(in srgb, var(--primary) 14%, transparent)', color: 'var(--brand-accent)' }}>
-          <span className="ms text-[24px]">check_circle</span>
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="font-bold text-ink">{viewLabel}</div>
-          <div className="text-[13px] font-semibold text-faint">{viewHint}</div>
-        </div>
-        <span className="ms text-[22px] text-faint">chevron_right</span>
-      </Link>
-    )
-  }
-  const borderCol = 'color-mix(in srgb, var(--primary) 35%, var(--border-soft))'
-  const iconBg = 'color-mix(in srgb, var(--color-brand) 12%, transparent)'
-  const iconColor = 'var(--brand-accent)'
-  const barBg = 'var(--primary)'
-  return (
-    <Link href={href} className="rounded-2xl overflow-hidden block" style={{ border: `1px solid ${borderCol}` }}>
-      <div className="bg-surface flex items-center gap-4 p-4">
-        <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
-          style={{ background: iconBg, color: iconColor }}>
-          <span className="ms text-[24px]">{icon}</span>
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="font-bold text-ink">{title}</div>
-          <div className="text-[13px] font-semibold text-faint">{hint}</div>
-        </div>
-        <span className="ms text-[22px] text-faint">chevron_right</span>
-      </div>
-      <div className="px-4 py-2.5 flex items-center gap-2 text-white" style={{ background: barBg }}>
-        <span className="ms text-[18px]">bolt</span>
-        <span className="font-bold text-[13.5px]">{cta}</span>
-      </div>
-    </Link>
   )
 }

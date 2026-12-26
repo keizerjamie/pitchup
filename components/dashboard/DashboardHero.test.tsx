@@ -54,7 +54,7 @@ describe('DashboardHero — legenda met geblesseerden', () => {
 
   it('de ring blijft x/y van de aanmeldingen: 19 van 30', () => {
     renderHero({ present: 19, absent: 1, injured: 10, squadSize: 30 })
-    expect(screen.getByText(nl.home.ofCount.replace('{n}', '30'))).toBeInTheDocument()
+    expect(screen.getByText(`19/30 ${nl.home.present}`)).toBeInTheDocument()
   })
 
   it('geblesseerd krijgt een healing-icoon (decoratief) in plaats van een stip', () => {
@@ -100,7 +100,7 @@ describe('DashboardHero — hoofdkaart', () => {
     expect(screen.queryByText(nl.home.signups)).not.toBeInTheDocument()
     expect(container.querySelector('[style*="conic-gradient"]')).toBeNull()
     expect(container.textContent).not.toContain('NaN')
-    expect(screen.getAllByRole('link', { name: new RegExp(nl.home.makeTrainingPlan) })).toHaveLength(2)
+    expect(screen.getAllByRole('link', { name: new RegExp(nl.home.makeTrainingPlan) })).toHaveLength(1)
   })
 
   it('mobiele regel blijft exact "x/y aanwezig"; onbekend staat in een losse span en alleen bij > 0', () => {
@@ -116,10 +116,10 @@ describe('DashboardHero — hoofdkaart', () => {
   it('eyebrow-chip: normaal groen, probleem oranje, klaar met check-icoon', () => {
     const { unmount } = renderHero(null, { tone: 'normaal' })
     const normaal = screen.getAllByText(nl.vandaag.eyebrowTodo)[0]
-    expect(normaal).toHaveStyle({ color: '#4ade80' })
+    expect(normaal).toHaveStyle({ color: 'var(--brand-accent)' })
     unmount()
     const p = renderHero(null, { tone: 'probleem', eyebrow: 'Opstelling mist 2 posities' })
-    expect(screen.getAllByText('Opstelling mist 2 posities')[0]).toHaveStyle({ color: '#fdba74' })
+    expect(screen.getAllByText('Opstelling mist 2 posities')[0]).toHaveStyle({ color: 'var(--warning-text)' })
     p.unmount()
     renderHero(null, { tone: 'klaar', eyebrow: nl.vandaag.eyebrowAllDone })
     const klaar = screen.getAllByText(nl.vandaag.eyebrowAllDone)[0]

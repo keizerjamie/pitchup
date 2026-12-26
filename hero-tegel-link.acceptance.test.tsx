@@ -60,8 +60,8 @@ describe('Hero-tegel: tik op de tegel opent het event (mobiel)', () => {
   it('houdt de primaire knop als eigen link bóven de tegel-link (geen geneste <a>)', () => {
     renderHero()
     const primaries = screen.getAllByRole('link', { name: new RegExp(nl.home.makeTrainingPlan) })
-    // Eén per layout (mobiel + desktop); beide naar het trainingsplan.
-    expect(primaries.length).toBe(2)
+    // Eén responsieve primaire knop voor mobiel én desktop.
+    expect(primaries.length).toBe(1)
     for (const a of primaries) expect(a).toHaveAttribute('href', '/events/ev1/training-plan')
     const mobilePrimary = primaries.find((a) => a.classList.contains('z-[2]'))
     expect(mobilePrimary, 'mobiele knop moet z-[2] hebben om boven de tegel-link te liggen').toBeTruthy()

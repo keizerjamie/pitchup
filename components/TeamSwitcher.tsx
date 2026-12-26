@@ -177,7 +177,7 @@ export default function TeamSwitcher({ teams, activeTeamId, variant }: Props) {
       ? 'team-switcher-trigger flex items-center gap-1.5 min-w-0 rounded-lg px-1 -mx-1 py-0.5 text-left'
       : 'team-switcher-trigger flex items-center gap-1 min-w-0 rounded-lg px-1 -mx-1 py-0.5 text-left'
 
-  const nameClassName = variant === 'desktop' ? 'text-[11.5px] font-semibold text-faint truncate' : 'text-[13px] font-semibold text-faint truncate'
+  const nameClassName = variant === 'desktop' ? 'text-[13px] font-semibold text-muted truncate' : 'text-[13px] font-semibold text-faint truncate'
 
   // Bij één team: platte tekst, geen knop. Een `disabled`-knop met
   // aria-label="Team wisselen" meldt een schermlezer een onbeschikbare

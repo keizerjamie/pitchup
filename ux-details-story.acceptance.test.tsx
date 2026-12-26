@@ -197,8 +197,8 @@ function rijVan(naam: string): HTMLElement {
   return screen.getByText(naam).closest('div.flex.items-center.gap-3') as HTMLElement
 }
 function statWaarde(label: string): string {
-  const el = screen.getAllByText(label).find((e) => e.tagName === 'DIV' && e.closest('.surface-card'))!
-  return within(el.closest('.surface-card') as HTMLElement).getByText(/^\d+$/).textContent ?? ''
+  const el = screen.getAllByText(label).find((e) => e.tagName === 'DIV' && e.closest('[data-testid="attendance-stat"]'))!
+  return within(el.closest('[data-testid="attendance-stat"]') as HTMLElement).getByText(/^\d+$/).textContent ?? ''
 }
 
 function maakGebeurtenis(o: Partial<FootballEvent & { status: AttendanceStatus }> = {}) {
@@ -1508,10 +1508,10 @@ describe('TB — text-wrap: balance', () => {
     expect(blok).toContain('text-wrap: balance')
   })
 
-  it('TB2: een kop op één regel blijft identiek — de enige wijziging is een declaratie die bij één regel geen effect heeft; geen extra stijl op .page-title', () => {
+  it('TB2: de nieuwe 30px-paginakop behoudt balans zonder extra breedte of marges', () => {
     const blok = /\.page-title\s*\{[^}]*\}/.exec(css)![0]
     const declaraties = blok.split(';').map((d) => d.trim()).filter(Boolean)
-    expect(blok).toContain('font-size: 1.625rem')
+    expect(blok).toContain('font-size: 1.875rem')
     expect(blok).toContain('line-height: 1.15')
     expect(blok).not.toMatch(/max-width|width:|padding|margin/) // geen layout-effect
     expect(declaraties.length).toBeGreaterThan(5)

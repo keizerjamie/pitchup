@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import Navigation from '@/components/Navigation'
 import SidebarNav from '@/components/SidebarNav'
-import GlobalFab from '@/components/GlobalFab'
 import RouteTransition from '@/components/RouteTransition'
 import ThemeToggle from '@/components/ThemeToggle'
 import TeamLogo from '@/components/TeamLogo'
@@ -89,7 +88,7 @@ export default function AppShell({
       <ToastProvider teamId={teamId}>
       {/* ── Desktop sidebar (light) ── */}
       <div
-        className="anchor-sidebar hidden md:flex md:fixed md:inset-y-0 md:w-64 md:flex-col bg-surface"
+        className="anchor-sidebar hidden md:flex md:fixed md:inset-y-0 md:w-52 md:flex-col bg-surface"
         style={{ borderRight: '1px solid var(--border-soft)' }}
       >
         {/* Logo + team */}
@@ -110,7 +109,7 @@ export default function AppShell({
           />
           </Link>
           <div className="flex flex-col leading-tight min-w-0 flex-1">
-            <span className="font-display font-bold text-ink text-lg tracking-tight">Pitchup</span>
+            <span className="font-display font-bold text-ink text-lg tracking-tight">pitchup.</span>
             {hasTeam && teamId && (
               <TeamSwitcher teams={teams} activeTeamId={teamId} variant="desktop" />
             )}
@@ -145,8 +144,8 @@ export default function AppShell({
               }
             />
           </Link>
-          <div className="flex flex-col justify-center flex-1 min-w-0 leading-none">
-            <span className="font-display font-bold text-ink text-base tracking-tight">Pitchup</span>
+          <span className="font-display font-bold text-ink text-[20px] tracking-tight shrink-0">pitchup.</span>
+          <div className="flex justify-end flex-1 min-w-0">
             {hasTeam && teamId && <TeamSwitcher teams={teams} activeTeamId={teamId} variant="mobile" />}
           </div>
           <ThemeToggle className="ml-auto shrink-0" />
@@ -154,14 +153,13 @@ export default function AppShell({
       </div>
 
       {/* ── Main content ── */}
-      <div className="app-main md:ml-64">
-        <main className="app-screen min-h-screen pb-[calc(max(env(safe-area-inset-bottom),10px)_+_148px)] md:pb-8 pt-[calc(env(safe-area-inset-top)_+_3.5rem)] md:pt-0">
+      <div className="app-main md:ml-52">
+        <main className="app-screen min-h-screen pb-[calc(max(env(safe-area-inset-bottom),10px)_+_86px)] md:pb-8 pt-[calc(env(safe-area-inset-top)_+_3.5rem)] md:pt-0">
           {showEmptyState ? emptyState : <RouteTransition>{children}</RouteTransition>}
         </main>
       </div>
 
       {showChrome && <Navigation />}
-      {showChrome && <GlobalFab pathname={pathname} />}
       </ToastProvider>
     </TeamContextClientProvider>
   )

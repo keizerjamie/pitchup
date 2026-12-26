@@ -583,14 +583,15 @@ describe('AC4 — na opslaan zie ik de nieuwe waarden op detailpagina, agenda en
     asOwner()
     await runUpdate('m1', MATCH_FIELDS)
     const { container } = render(<DictProvider dict={nl}>{await EventsPage()}</DictProvider>)
+    fireEvent.click(screen.getByRole('button', { name: nl.calendar.month }))
     expect(screen.getAllByText(/FC Nieuw/).length).toBeGreaterThan(0)
     expect(screen.queryByText(/FC Oud/)).toBeNull()
     // Datum: de "komende"-lijst toont per rij "<weekdag> <dag> · <tijd>" en linkt naar /events/m1.
-    const rij = container.querySelector('a[href="/events/m1"] .text-\\[11px\\]') as HTMLElement
+    const rij = container.querySelector('a[href="/events/m1"]') as HTMLElement
     expect(rij).not.toBeNull()
-    expect(rij.textContent).toMatch(/\b20\b/)
+    expect(rij.closest('section')?.querySelector('h3')?.textContent).toMatch(/\b20\b/)
     expect(rij.textContent).toContain('11:30')
-    expect(rij.textContent).not.toMatch(/\b17\b/)
+    expect(rij.closest('section')?.querySelector('h3')?.textContent).not.toMatch(/\b17\b/)
   })
 
   it('AC4 — het dashboard toont de nieuwe tegenstander als eerstvolgende wedstrijd', async () => {
@@ -1351,9 +1352,10 @@ describe('Edge — datumwijziging over een seizoensgrens of van verleden naar to
     expect(eventById(db, 'juni').date).toBe('2026-10-09')
 
     const agenda = render(<DictProvider dict={nl}>{await EventsPage()}</DictProvider>)
+    fireEvent.click(screen.getByRole('button', { name: nl.calendar.month }))
     expect(screen.getAllByText(/FC Juni/).length).toBeGreaterThan(0)
-    const rij = agenda.container.querySelector('a[href="/events/juni"] .text-\\[11px\\]') as HTMLElement
-    expect(rij.textContent).toMatch(/\b9\b/) // 9 oktober; de oude datum (20 juni) staat niet in de oktober-agenda
+    const rij = agenda.container.querySelector('a[href="/events/juni"]') as HTMLElement
+    expect(rij.closest('section')?.querySelector('h3')?.textContent).toMatch(/\b9\b/) // 9 oktober; de oude datum (20 juni) staat niet in de oktober-agenda
     agenda.unmount()
 
     render(<DictProvider dict={nl}>{await DashboardPage()}</DictProvider>)

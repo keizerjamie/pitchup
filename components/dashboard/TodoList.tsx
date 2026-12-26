@@ -52,6 +52,7 @@ const taakHref = (item: TodoItem) =>
 export default function TodoList({ items, canEditTask, vandaag }: { items: TodoItem[]; canEditTask: Record<TaskType, boolean>; vandaag: string }) {
   const t = useDict()
   const [saveError, setSaveError] = useState(false)
+  const [expanded, setExpanded] = useState(false)
   const { waarden: manual, zet, synchroniseer } = useRijOpslag<boolean>({
     bevestigd: manualVan(items),
     opslaan: (key, done) => {
@@ -95,9 +96,9 @@ export default function TodoList({ items, canEditTask, vandaag }: { items: TodoI
   const openCount = items.filter((item) => !(item.auto || manual[taskKey(item)])).length
 
   return (
-    <div className="surface-card p-5 flex flex-col gap-3.5">
+    <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-faint">{t.todo.title}</span>
+        <h2 className="pitchup-section-title">{t.todo.title}</h2>
         {openCount > 0 && (
           <span
             className="text-[11px] font-extrabold px-2 py-[2px] rounded-full"
@@ -117,7 +118,7 @@ export default function TodoList({ items, canEditTask, vandaag }: { items: TodoI
       {items.length === 0 ? (
         <p className="text-[13.5px] text-faint font-medium py-2">{t.todo.empty}</p>
       ) : (
-        items.map((item) => {
+        (expanded ? items : items.slice(0, 2)).map((item) => {
           const key = taskKey(item)
           const checked = item.auto || manual[key]
           const isReview = item.taskType === 'self_review'
@@ -128,8 +129,7 @@ export default function TodoList({ items, canEditTask, vandaag }: { items: TodoI
           return (
             <div
               key={key}
-              className="flex items-center gap-3.5 p-3 rounded-[15px] bg-surface-sunken"
-              style={{ border: '1px solid var(--border-soft)' }}
+              className="pitchup-row"
             >
               <button
                 type="button"
@@ -138,7 +138,7 @@ export default function TodoList({ items, canEditTask, vandaag }: { items: TodoI
                 aria-pressed={checked}
                 aria-label={label[item.taskType]}
                 title={isReview ? t.todo.selfReviewAutoDone : canEditTask[item.taskType] ? undefined : t.errors.noPermission}
-                className="relative hit-slop w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 transition-colors disabled:opacity-60"
+                className="relative hit-slop w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors"
                 style={checked
                   ? { background: 'var(--primary)', color: '#fff' }
                   : { background: 'var(--surface)', border: '1.5px solid var(--border-soft)' }}
@@ -152,7 +152,7 @@ export default function TodoList({ items, canEditTask, vandaag }: { items: TodoI
                 style={{ minWidth: 0 }}
               >
                 <span className={`text-[14.5px] font-bold leading-snug line-clamp-2 ${checked ? 'line-through text-faint' : 'text-ink'}`}>{label[item.taskType]}</span>
-                <span className="text-[12.5px] font-semibold text-muted truncate">{context}</span>
+                <span className="text-sm text-muted break-words">{context}</span>
               </Link>
 
               <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
@@ -164,7 +164,7 @@ export default function TodoList({ items, canEditTask, vandaag }: { items: TodoI
                 </span>
                 {overdue && (
                   <span
-                    className="text-[10px] font-extrabold uppercase tracking-wide px-1.5 py-[2px] rounded-md"
+                    className="text-[13px] font-semibold px-1.5 py-[2px] rounded-md"
                     style={{ color: 'var(--warning-text)', background: 'var(--panel-orange-bg)' }}
                   >
                     {t.todo.overdue}
@@ -175,6 +175,7 @@ export default function TodoList({ items, canEditTask, vandaag }: { items: TodoI
           )
         })
       )}
+      {items.length > 2 && <button type="button" className="min-h-11 text-sm self-start font-semibold text-brand-accent" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? t.nav.back : `${t.todo.allTasks} (${items.length})`}</button>}
     </div>
   )
 }

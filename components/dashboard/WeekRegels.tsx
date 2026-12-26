@@ -21,10 +21,10 @@ export default function WeekRegels({ regels, vandaag, t }: { regels: VandaagKaar
   }
 
   return (
-    <section aria-labelledby="week-regels-titel" className="surface-card p-5 flex flex-col gap-2">
+    <section aria-labelledby="week-regels-titel" className="flex flex-col gap-2">
       <h2
         id="week-regels-titel"
-        className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-faint mb-1"
+        className="pitchup-section-title mb-1"
       >
         {t.vandaag.weekTitle}
       </h2>
@@ -38,8 +38,7 @@ export default function WeekRegels({ regels, vandaag, t }: { regels: VandaagKaar
           <Link
             key={kaart.event.id}
             href={kaart.href}
-            className="flex items-center gap-3 p-3 rounded-[15px] bg-surface-sunken min-h-[44px] transition-transform active:scale-[0.98]"
-            style={{ border: '1px solid var(--border-soft)' }}
+            className="pitchup-row"
           >
             <span className="w-[72px] flex-shrink-0 self-start pt-[2px] text-[12.5px] font-bold text-muted">
               {dagKolomTekst(kaart.event.date, vandaag, t)}

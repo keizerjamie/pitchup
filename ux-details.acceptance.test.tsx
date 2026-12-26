@@ -81,13 +81,11 @@ describe('HS — knoppen met hit-slop', () => {
     ['components/TrainingEvaluatieSectie.tsx', 'w-8 h-8 rounded-lg flex'],
     ['components/TrainingAttendance.tsx', 'h-9 px-3 rounded-lg'],
     ['components/TrainingAttendance.tsx', 'h-9 rounded-[10px]'],
-    ['components/dashboard/TodoList.tsx', 'w-9 h-9 rounded-full'],
+    ['components/dashboard/TodoList.tsx', 'w-9 h-9 rounded-lg'],
     ['components/OefeningEditor.tsx', 'w-9 h-9 rounded-lg hover:bg-panel-red'],
     ['components/MetingEditor.tsx', 'w-8 h-8 rounded-lg bg-surface-sunken'],
     ['components/BezettingStepper.tsx', 'w-9 h-9 rounded-lg border'],
     ['components/MatchSquadEditor.tsx', 'w-9 h-9 rounded-[10px] flex items-center justify-center flex-shrink-0 transition-colors'],
-    ['components/CalendarView.tsx', 'w-9 h-9 rounded-full'],
-    ['components/CalendarView.tsx', 'h-9 px-3 rounded-full'],
     ['components/ThemeToggle.tsx', 'w-8 h-8 rounded-lg'],
     ['components/dashboard/JoinedBanner.tsx', 'w-7 h-7 rounded-lg'],
   ]
@@ -112,7 +110,9 @@ describe('HS — knoppen met hit-slop', () => {
     ]) {
       expect(lees(rel)).toContain('[--hit-slop-gap:8px]')
     }
-    expect(lees('components/CalendarView.tsx')).toContain('[--hit-slop-gap:6px]')
+    // Kalender gebruikt nu echte 44px-knoppen, geen virtuele hit-slop.
+    expect(lees('components/CalendarView.tsx')).toContain('w-11 h-11')
+    expect(lees('components/CalendarView.tsx')).toContain('min-h-11')
   })
 
   it('geeft de sheet-sluitknop hit-slop in BottomSheet en laat de vier oude knoppen niet meer los staan (fase 3)', () => {

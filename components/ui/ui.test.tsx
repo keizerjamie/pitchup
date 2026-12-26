@@ -27,7 +27,7 @@ describe('Button', () => {
     const btn = screen.getByRole('button', { name: 'Opslaan' })
     expect(btn).toHaveAttribute('type', 'button')
     expect(btn.className).toContain('btn-primary')
-    expect(btn.className).toContain('rounded-xl')
+    expect(btn.className).toContain('rounded-lg')
     expect(btn.className).toContain('h-11')
   })
 

@@ -313,7 +313,7 @@ describe('AC2/AC20/AC24 — Gast-badge zichtbaar op de echte /players-route', ()
       makePlayer({ id: 'p1', name: 'Oude Gast', type: 'guest', active: false }),
     ])
     // De inactief-sectiekop moet er staan (1 inactieve speler).
-    expect(screen.getByText(nl.players.inactiveLabel)).toBeInTheDocument()
+    expect(screen.getByText(nl.players.inactiveLabel, { selector: 'span' })).toBeInTheDocument()
 
     const naam = screen.getByText('Oude Gast')
     const badgeWrap = naam.parentElement as HTMLElement
@@ -1079,7 +1079,7 @@ describe('AC1 — hero-tegel: afwezige/onbekende gasten tellen niet mee in "afwe
     // present = 3 vast (gasten tellen niet); squadSize = 5 vaste spelers →
     // "van 5" in de ring, noResponse blijft 0.
     expect(heroLegendText(nl.home.present)).toBe(`3 ${nl.home.present}`)
-    expect(screen.getByText(nl.home.ofCount.replace('{n}', '5'))).toBeInTheDocument()
+    expect(screen.getByText(`3/5 ${nl.home.present}`)).toBeInTheDocument()
     expect(heroLegendText(nl.home.noResponse)).toBe(`0 ${nl.home.noResponse}`)
   })
 })
@@ -1170,7 +1170,7 @@ describe('Edge — event waarin alle spelers gast zijn', () => {
       ],
       attendance: [],
     })
-    expect(screen.getByText(nl.event.trainingPlan)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: nl.event.trainingPlan })).toBeInTheDocument()
   })
 })
 

@@ -35,8 +35,8 @@ function ratio(a: RGB, b: RGB) {
 
 describe.each([['licht', light], ['donker', dark]] as const)('Leesbaarheid %s', (_naam, t) => {
   const backgrounds = ['bg', 'surface', 'surface-sunken']
-  it.each(['ink', 'muted', 'faint'])('%s op alle neutrale vlakken ≥ 7:1', (fg) => {
-    for (const bg of backgrounds) expect(ratio(rgb(value(t, fg)), rgb(value(t, bg))), fg+' op '+bg).toBeGreaterThanOrEqual(7)
+  it.each(['ink', 'muted', 'faint'])('%s op alle neutrale vlakken ≥ 10:1', (fg) => {
+    for (const bg of backgrounds) expect(ratio(rgb(value(t, fg)), rgb(value(t, bg))), fg+' op '+bg).toBeGreaterThanOrEqual(10)
   })
   it.each(['brand-accent','primary-strong','warning-text','chip-green-fg','chip-amber-fg','chip-red-fg','panel-blue-fg','panel-purple-fg'])('%s op alle neutrale vlakken ≥ 4,5:1', fg => {
     for (const bg of backgrounds) expect(ratio(rgb(value(t, fg)), rgb(value(t, bg))), fg+' op '+bg).toBeGreaterThanOrEqual(4.5)

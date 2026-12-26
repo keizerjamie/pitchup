@@ -39,8 +39,8 @@ export default function WedstrijdStapper({ data, t }: Props) {
     .replace('{geenReactie}', String(data.aanwezigheid.geenReactie))
 
   return (
-    <nav aria-label={t.wedstrijdFlow.stapperLabel} className="print:hidden w-full lg:max-w-2xl">
-      <ol className="grid grid-cols-4 gap-1">
+    <nav aria-label={t.wedstrijdFlow.stapperLabel} className="print:hidden w-full lg:max-w-3xl">
+      <ol className="grid grid-cols-4 border-b border-[var(--border-soft)]">
         {WEDSTRIJD_STAPPEN.map((stap, i) => {
           const huidig = data.huidig === stap
           const voortgang = voortgangVan(data, stap)
@@ -50,12 +50,12 @@ export default function WedstrijdStapper({ data, t }: Props) {
           if (vergrendeld) {
             return (
               <li key={stap} className="min-w-0">
-                <span aria-disabled="true" className="flex flex-col items-center gap-1 min-h-11 px-0.5 py-1 text-center">
+                <span aria-disabled="true" className="pitchup-tab min-h-11 flex flex-col items-center gap-1 text-center">
                   <span className="w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-bold bg-surface-sunken text-faint">
                     {i + 1}
                   </span>
-                  <span className="text-[11.5px] font-bold leading-tight break-words text-faint">{label[stap]}</span>
-                  <span className="max-sm:sr-only text-[10.5px] font-semibold leading-tight text-faint">
+                  <span className="text-[13px] font-semibold leading-tight break-words text-faint">{label[stap]}</span>
+                  <span className="max-sm:sr-only text-[13px] font-medium leading-tight text-faint">
                     {t.event.analysisAfterMatch}
                   </span>
                 </span>
@@ -70,7 +70,7 @@ export default function WedstrijdStapper({ data, t }: Props) {
                 href={stapHref(data.eventId, stap)}
                 aria-current={huidig ? 'step' : undefined}
                 aria-describedby={stap === 'beschikbaar' ? samenvattingId : undefined}
-                className="flex flex-col items-center gap-1 min-h-11 px-0.5 py-1 rounded-lg text-center active:scale-[0.97]"
+                className="pitchup-tab min-h-11 flex flex-col items-center gap-1 text-center"
               >
                 <span
                   className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-bold ${
@@ -78,12 +78,12 @@ export default function WedstrijdStapper({ data, t }: Props) {
                   }`}
                   style={{
                     ...(gevuld ? { background: 'var(--primary)' } : null),
-                    ...(huidig ? { boxShadow: '0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent)' } : null),
+
                   }}
                 >
                   {klaar ? <span className="ms text-[16px]" aria-hidden="true">check</span> : i + 1}
                 </span>
-                <span className={`text-[11.5px] font-bold leading-tight break-words ${huidig || klaar ? 'text-ink' : 'text-muted'}`}>
+                <span className={`text-[13px] font-semibold leading-tight break-words ${huidig || klaar ? 'text-ink' : 'text-muted'}`}>
                   {label[stap]}
                 </span>
                 {klaar && <span className="sr-only">{t.wedstrijdFlow.stapKlaarSr}</span>}
@@ -93,7 +93,7 @@ export default function WedstrijdStapper({ data, t }: Props) {
           )
         })}
       </ol>
-      <p id={samenvattingId} className="mt-1.5 text-[12px] text-faint">{samenvatting}</p>
+      <p id={samenvattingId} className="mt-1.5 text-sm text-muted">{samenvatting}</p>
     </nav>
   )
 }

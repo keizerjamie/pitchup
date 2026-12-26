@@ -384,7 +384,7 @@ describe('Punt 1 — aanwezigheidstelling (30 vaste spelers: 19 aanwezig, 1 afwe
     gebruik(dataset())
     await renderDashboard()
     expect(screen.getAllByText(`19/30 ${nl.home.present}`).length).toBeGreaterThan(0)
-    expect(screen.getByText(nl.home.ofCount.replace('{n}', '30'))).toBeInTheDocument()
+    expect(screen.getByText(`19/30 ${nl.home.present}`)).toBeInTheDocument()
     cleanup()
 
     await renderAgenda()
@@ -493,6 +493,7 @@ describe('Punt 1 — aanwezigheidstelling (30 vaste spelers: 19 aanwezig, 1 afwe
     gebruik(db)
 
     await renderAgenda()
+    fireEvent.click(screen.getByRole('button', { name: nl.calendar.month }))
     const tellers = agendaTellers()
     for (let e = 0; e < 110; e++) {
       expect(tellers.get(`/events/ev-${e}`), `event ev-${e}`).toBe(`${(e % 34) + 1}/34`)
@@ -695,7 +696,7 @@ describe('Punt 2 — KPI laatste 4 weken (peildatum 2026-08-19, venster 2026-07-
     const { container } = await renderDashboard()
     expect(kpiWaarde()).toBe('—')
     expect(container.textContent).not.toMatch(/NaN/)
-    const balk = kpiTegel().querySelector('div[style*="linear-gradient"]') as HTMLElement
+    const balk = within(kpiTegel()).getByTestId('attendance-progress')
     expect(balk.style.width).toBe('0%')
   })
 
@@ -830,6 +831,8 @@ describe('Punt 3 — analysekaart vóór de wedstrijd (klok: 2026-08-19 10:00 lo
     // Wedstrijd vandaag zonder analyse: analysetaak open zichtbaar.
     gebruik(basisDb({ events: [evenement('m1', '2026-08-19', { type: 'match', opponent: 'FC Test' })] }))
     await renderDashboard()
+    const alleTaken = screen.queryByRole('button', { name: new RegExp(nl.todo.allTasks) })
+    if (alleTaken) fireEvent.click(alleTaken)
     expect(screen.getByRole('button', { name: nl.todo.taskAnalysis })).toHaveAttribute('aria-pressed', 'false')
   })
 })
@@ -1202,13 +1205,12 @@ describe('Punt 6 — begroeting volgt het Amsterdamse uur', () => {
     expect(begroetingVoorUur(lokaalUur(nu, 'Europe/Amsterdam'))).toBe('morning')
   })
 
-  it('AC6.1/AC6.2 — dashboardflow op een UTC-server: 23:30Z rendert direct "Goedemorgen", zonder inline script of nonce', async () => {
+  it('AC6.1/AC6.2 — dashboardflow op een UTC-server: 23:30Z rendert direct Vandaag, zonder inline script of nonce', async () => {
     process.env.TZ = 'UTC'
     vi.setSystemTime(new Date('2026-11-04T23:30:00Z'))
     gebruik(basisDb({}))
     const { container } = await renderDashboard()
-    const span = container.querySelector('h1 span') as HTMLElement
-    expect(span.textContent).toBe(nl.home.greetingMorning)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(nl.nav.dashboard)
     expect(container.querySelector('h1 script')).toBeNull()
   })
 

@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import { formatTime } from '@/lib/utils'
 import PageHeader from '@/components/ui/PageHeader'
 import { LinkButton } from '@/components/ui/Button'
 import { createClient } from '@/lib/supabase/server'
@@ -24,7 +26,6 @@ import { analyseBestaat, matchResult } from '@/lib/match-analysis.mjs'
 import { OPKOMST_DOEL, berekenAanwezigheidPercentage, periodeVenster, seizoensVenster, verledenSeizoensVenster, type AanwezigheidRij } from '@/lib/inzichten'
 import { teltMee, telAanwezigheid, vasteTelling } from '@/lib/aanwezigheid-telling'
 import { telOpstelling, type OpstellingTelling } from '@/lib/lineup-compleet'
-import Begroeting from '@/components/dashboard/Begroeting'
 import WeekRegels from '@/components/dashboard/WeekRegels'
 import { hoofdkaartTeksten } from '@/components/dashboard/vandaag-teksten'
 
@@ -112,7 +113,7 @@ export default async function DashboardPage() {
   const steigerungsCat = PERIODIZATION_CATEGORIES.find((c) => c.key === 'steigerungs')
   const steigerungsWeken: [number, number] = [steigerungsCat?.cycleWeeks[0] ?? 1, steigerungsCat?.cycleWeeks[1] ?? 2]
 
-  const upcoming: FootballEvent[] = upcomingEvents ?? []
+  const upcoming: FootballEvent[] = (upcomingEvents ?? []).slice().sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''))
   const players = playerRows ?? []
   const totalActive = players.length
   // Drie elkaar uitsluitende groepen voor de balk in de tegel "Actieve spelers":
@@ -135,7 +136,6 @@ export default async function DashboardPage() {
 
   // ── Greeting + date line ──
   // De Begroeting-component rekent zelf met het Amsterdamse uur.
-  const begroetingLabels = { morning: t.home.greetingMorning, afternoon: t.home.greetingAfternoon, evening: t.home.greetingEvening }
   const dateLine = (() => {
     const d = new Date(today + 'T00:00:00').toLocaleDateString(t.browserLocale, { weekday: 'long', day: 'numeric', month: 'long' })
     return d.charAt(0).toUpperCase() + d.slice(1)
@@ -458,7 +458,7 @@ export default async function DashboardPage() {
     : null
 
   return (
-    <div className="max-w-2xl lg:max-w-6xl mx-auto px-4 lg:px-8 py-6 lg:py-8 flex flex-col gap-5">
+    <div className="max-w-2xl lg:max-w-[920px] mx-auto px-5 lg:px-8 py-6 lg:py-8 flex flex-col gap-7">
       {/* Eenmalige bevestiging ná het accepteren van een uitnodiging (brief
           §2.3 punt 3, validatiebevinding 3) — zie components/dashboard/
           JoinedBanner.tsx voor waarom en hoe de ?joined=1-param verdwijnt. */}
@@ -466,17 +466,12 @@ export default async function DashboardPage() {
 
       {/* Topbar — vaste PageHeader-opbouw (designronde 3). De aanmaakknop
           staat alleen vanaf md: op mobiel neemt de contextuele FAB hem over. */}
-      <PageHeader
-        eyebrow={dateLine}
-        title={<Begroeting labels={begroetingLabels} />}
-        actions={canEdit(ctx, 'agenda') ? (
-          <LinkButton href="/events/new" icon="add" className="max-md:hidden">{t.home.newEvent}</LinkButton>
-        ) : undefined}
-      />
+      <PageHeader title={t.nav.dashboard} subtitle={dateLine} />
+
 
       {/* Vandaag-rij: hoofdkaart (of de lege staat) met rechts, vanaf lg, de
           weekregels. Zelfde DOM-volgorde op mobiel en desktop. */}
-      <div className={`grid grid-cols-1 gap-4 items-start ${vandaagModel.regels.length > 0 ? 'lg:grid-cols-[1.6fr_1fr]' : ''}`}>
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-7 items-start">
         {hoofdkaart && hoofdkaartEvent && hoofdkaartTekst ? (
           <DashboardHero
             event={hoofdkaartEvent}
@@ -498,10 +493,32 @@ export default async function DashboardPage() {
               <span className="ms text-[28px] text-brand-accent shrink-0" aria-hidden="true">calendar_month</span>
               <div><p className="text-ink font-bold">{t.home.empty}</p><p className="text-muted text-sm mt-1">{t.home.emptyHint}</p></div>
             </div>
-            <LinkButton href="/events/new" icon="add" className="mt-1">{t.home.newEvent}</LinkButton>
+            {canEdit(ctx, 'agenda') && <LinkButton href="/events/new" icon="add" className="mt-1">{t.home.newEvent}</LinkButton>}
           </div>
         )}
-        <WeekRegels regels={vandaagModel.regels} vandaag={today} t={t} />
+        <section>
+          <div className="flex items-center justify-between gap-3 mb-2">
+            <h2 className="pitchup-section-title">{t.calendar.thisWeek}</h2>
+            <Link href="/events" className="text-sm font-semibold text-brand-accent min-h-11 flex items-center">{t.home.seeAll}</Link>
+          </div>
+          <div className="border-t border-[var(--border-soft)]">
+            {upcoming.filter(e => e.id !== hoofdkaartEvent?.id && e.date <= addDays(today, 6)).map(e => (
+              <Link key={e.id} href={`/events/${e.id}`} className="pitchup-row">
+                <div className="w-12 shrink-0 text-center border-r border-[var(--border-soft)] pr-2">
+                  <div className="text-[21px] font-bold leading-tight">{Number(e.date.slice(-2))}</div>
+                  <div className="text-[13px] text-muted">{new Date(e.date + 'T12:00:00').toLocaleDateString(t.browserLocale, { weekday: 'short' })}</div>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-base font-semibold text-ink break-words">{e.type === 'match' ? e.opponent ?? t.event.match : t.event.training}</p>
+                  <p className="text-sm text-muted break-words">{[e.time ? formatTime(e.time) : null, e.location].filter(Boolean).join(' · ')}</p>
+                </div>
+                <span className="ms text-[20px] text-muted shrink-0" aria-hidden="true">chevron_right</span>
+              </Link>
+            ))}
+            {!upcoming.some(e => e.id !== hoofdkaartEvent?.id && e.date <= addDays(today, 6)) && <p className="py-4 text-sm text-muted">{t.calendar.noEvents}</p>}
+          </div>
+          {canEdit(ctx, 'agenda') && <LinkButton href="/events/new" variant="secondary" icon="add" className="mt-3">{t.home.newEvent}</LinkButton>}
+        </section>
       </div>
 
       {/* Beslissing-eerst-volgorde (mobiel én desktop dezelfde DOM-volgorde):
@@ -509,8 +526,7 @@ export default async function DashboardPage() {
           "vandaag"-scherm, de analyse leeft op /inzichten. De vier tegels
           staan als 2×2-bento in de hoofdkolom en linken elk door naar hun
           detailpagina. */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-4 items-start">
-        <div className="flex flex-col gap-4 min-w-0">
+      <section className="flex flex-col gap-4 min-w-0">
           <TodoList
             items={todoItems}
             vandaag={today}
@@ -523,6 +539,10 @@ export default async function DashboardPage() {
             }}
           />
 
+      </section>
+      <details className="pitchup-disclosure border-y border-[var(--border-soft)] py-2">
+        <summary>{t.home.overview}<span aria-hidden="true" className="ms disclosure-icon text-[22px]">chevron_right</span></summary>
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-4 items-start pt-4 pb-3">
           <div className="dashboard-stats grid grid-cols-2 gap-3.5">
             <StatCard
               label={t.home.statAttendance}
@@ -533,7 +553,7 @@ export default async function DashboardPage() {
               <div className="flex flex-col gap-2">
                 <div className="relative">
                   <div className="h-[7px] rounded-full overflow-hidden" style={{ background: 'var(--track)' }}>
-                    <div className="h-full" style={{ width: `${attendancePct ?? 0}%`, background: 'linear-gradient(90deg,#16a34a,#4ade80)' }} />
+                    <div data-testid="attendance-progress" className="h-full" style={{ width: `${attendancePct ?? 0}%`, background: 'var(--primary)' }} />
                   </div>
                   {/* Doelstreepje op de balk: maakt van het percentage een
                       oordeel (zelfde 85%-norm als de inzichtenpagina). */}
@@ -581,7 +601,6 @@ export default async function DashboardPage() {
             } />
             <NextMatch match={nextMatch} t={t} vandaag={today} />
           </div>
-        </div>
 
         {/* Rechterkolom (desktop) / onder de kengetallen (mobiel): status-
             informatie zonder directe actie. Periodisering stond eerder direct
@@ -590,8 +609,10 @@ export default async function DashboardPage() {
         <div className="flex flex-col gap-4 min-w-0">
           <Availability items={availabilityItems} t={t} />
           <PeriodiseringStatus t={t} items={periodiseringItems} steigerungsWeken={steigerungsWeken} />
+          <WeekRegels regels={vandaagModel.regels} vandaag={today} t={t} />
         </div>
-      </div>
+        </div>
+      </details>
     </div>
   )
 }

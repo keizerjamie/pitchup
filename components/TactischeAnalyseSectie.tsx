@@ -109,7 +109,7 @@ export default function TactischeAnalyseSectie({ eventId, initial, canEdit, weds
   function overzicht(analyse: TactischeVelden | null) {
     if (!analyse || TACTISCHE_VELDEN.every(k => !analyse[k])) return <p className="text-sm text-faint">{t.empty}</p>
     return <dl className="space-y-3">{TACTISCHE_VELDEN.filter(k => analyse[k]).map(k => (
-      <div key={k}><dt className="text-[13.5px] font-bold text-ink">{t.fields[k]}</dt>
+      <div key={k}><dt className="text-sm font-bold text-ink">{t.fields[k]}</dt>
         <dd className="text-sm text-muted whitespace-pre-wrap break-words">{analyse[k]}</dd></div>
     ))}</dl>
   }
@@ -120,7 +120,7 @@ export default function TactischeAnalyseSectie({ eventId, initial, canEdit, weds
         <h2 id={heading} className="font-display text-xl font-bold text-ink">{t.title}</h2>
         <p className="text-sm text-muted leading-relaxed">{t.description}</p>
       </div>
-      <div className="surface-card p-4 sm:p-5 flex flex-col gap-5 min-w-0">
+      <div className="flex flex-col gap-6 min-w-0">
         {!gelezen ? <>
           <p role="alert" className={melding}>{t.loadError}</p>
           <div><Button variant="secondary" loading={busy} onClick={() => laad(false)}>{t.retry}</Button></div>
@@ -145,9 +145,9 @@ export default function TactischeAnalyseSectie({ eventId, initial, canEdit, weds
                       setKlaar(false)
                       setFout(false)
                     }}
-                    className="w-full min-w-0 px-3.5 py-3 rounded-lg border border-[var(--border-soft)] bg-surface-sunken focus:outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/30 text-ink resize-y text-sm disabled:opacity-70"
+                    className="w-full min-w-0 px-3.5 py-3 rounded-lg border border-[var(--border-soft)] bg-surface-sunken focus:outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/30 text-ink resize-y text-base disabled:cursor-not-allowed"
                   />
-                  <span id={`${id}-count`} className="text-right text-[11.5px] text-faint tabular-nums">{lengte} / {MAX_TACTISCHE_LENGTE}</span>
+                  <span id={`${id}-count`} className="text-right text-[13px] text-muted tabular-nums">{lengte} / {MAX_TACTISCHE_LENGTE}</span>
                 </div>
               })}
             </fieldset>

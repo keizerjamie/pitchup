@@ -150,8 +150,14 @@ async function pagina(db: Record<string, Row[]>, fouten: Record<string, unknown>
   vi.mocked(createClient).mockResolvedValue(maakClient({ settings: [], ...db }, fouten) as unknown as Awaited<ReturnType<typeof createClient>>)
   return <DictProvider dict={dict}>{await DashboardPage()}</DictProvider>
 }
+function toonAlleTaken() {
+  const knop = screen.queryByRole('button', { name: new RegExp(nl.todo.allTasks) })
+  if (knop) fireEvent.click(knop)
+}
 async function dashboard(db: Record<string, Row[]>, fouten: Record<string, unknown> = {}) {
-  return render(await pagina(db, fouten))
+  const view = render(await pagina(db, fouten))
+  toonAlleTaken()
+  return view
 }
 
 
@@ -392,6 +398,7 @@ describe('Afvinken en heropenen (AC12)', () => {
       task_overrides: [override('t1', 'training_plan')],
     }
     const view = render(await pagina(db))
+    toonAlleTaken()
     for (const a of heroLinks(nl.vandaag.actionSquad)) expect(a).toHaveAttribute('href', '/events/m1/squad')
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: nl.todo.taskTraining })) })
     expect(reopenTask).toHaveBeenCalledWith('t1', 'training_plan')
@@ -428,7 +435,7 @@ describe('Middernacht winter- én zomertijd (AC18, AC19)', () => {
     await dashboard({ events: [training('t1', '2026-07-02')], players: spelers(3) })
     expect(within(hero()).getAllByText(nl.vandaag.trainingTitle.replace('{wanneer}', nl.vandaag.whenToday)).length).toBeGreaterThan(0)
     expect(screen.getByText('Donderdag 2 juli')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(nl.home.greetingMorning)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(nl.nav.dashboard)
   })
 
   it('AC19 zomer: 2026-07-01T21:59:59Z is nog 1 juli (23:59:59 NL) → dezelfde training is "morgen", "Goedenavond"', async () => {
@@ -436,7 +443,7 @@ describe('Middernacht winter- én zomertijd (AC18, AC19)', () => {
     await dashboard({ events: [training('t1', '2026-07-02')], players: spelers(3) })
     expect(within(hero()).getAllByText(nl.vandaag.trainingTitle.replace('{wanneer}', nl.vandaag.whenTomorrow)).length).toBeGreaterThan(0)
     expect(screen.getByText('Woensdag 1 juli')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(nl.home.greetingEvening)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(nl.nav.dashboard)
   })
 
   it('AC18 zomer: To-do en NextMatch gebruiken dezelfde dag — wedstrijd op 2 juli om 00:30 NL is "Vandaag", geen "te laat"', async () => {

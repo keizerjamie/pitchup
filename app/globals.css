@@ -84,23 +84,24 @@
    datum zaten op 2.49–3.58:1. Voor grafiek-objecten geldt 3:1 in plaats van
    4.5:1 — die gebruiken bewust --brand-accent, zie .chart-stroke-primary. */
 :root {
-  --ink: #17221e;
-  --primary: #176b48;
-  --primary-strong: #176348;
-  --muted: #35433b;
-  --faint: #414f47;
+  color-scheme: light;
+  --ink: #101713;
+  --primary: #075436;
+  --primary-strong: #075436;
+  --muted: #28352c;
+  --faint: #28352c;
   --surface: #ffffff;
-  --surface-sunken: #f3f5f4;
-  --border-soft: #dce4df;
-  --bg: #f6f7f6;
-  --bg-glow: #f6f7f6;
+  --surface-sunken: #eaf3ed;
+  --border-soft: #bfcac2;
+  --bg: #f8faf9;
+  --bg-glow: #f8faf9;
   --track: #e5eae7;
   /* Rand + inset-highlight van .glass-card. Zelfde waarden als de hexen die
      eerder hard in die regel stonden, nu themabaar (zie het dark-blok). */
   --glass-border: rgba(255, 255, 255, 0.82);
   --glass-highlight: rgba(255, 255, 255, 0.95);
   --brand-btn: #0d3d38;
-  --brand-accent: #176b48;
+  --brand-accent: #075436;
   /* Oranje accent voor "nog te doen"-acties (bv. analyse nog niet ingevuld).
      Constant over beide thema's — het is een knop-achtergrond met witte tekst,
      net als --primary. Was #ea580c: dat haalde met wit maar 3.56:1. */
@@ -118,7 +119,7 @@
      bg-green-600 in app/events/new en app/events/bulk — buiten elk token, dus
      ook buiten dark mode. Beide dragen witte tekst: 5.17:1 en 4.55:1. */
   --event-match: #1d4ed8;
-  --event-training: #176b48;
+  --event-training: #075436;
   --chip-green-fg: #14655c;
   --chip-red-fg: #991b1b;
   --chip-amber-fg: #92400e;
@@ -145,8 +146,8 @@
   /* Leesbaarheid: normale en secundaire tekst zijn bewust donkerder dan
      het vorige ontwerp; geen transparantie over reeds gedempte tekst. */
   /* Rustig, compact kaartprofiel voor de moderne interface. */
-  --radius-card: 14px;
-  --shadow-card: 0 1px 2px rgba(20, 32, 24, 0.05);
+  --radius-card: 10px;
+  --shadow-card: none;
 }
 
 /* Z-index-ladder voor alles wat op paginaniveau zweeft. Vóór 2026-08-23 stonden
@@ -175,27 +176,28 @@
 /* Dark theme — flips every runtime token above. Set on <html> by the
    no-FOUC script in layout.tsx and toggled by ThemeToggle. */
 :root[data-theme='dark'] {
-  --ink: #edf2ef;
-  --muted: #d3ddd6;
-  --faint: #bdcbc2;
+  color-scheme: dark;
+  --ink: #f5f7f5;
+  --muted: #d8e4da;
+  --faint: #d8e4da;
   /* --primary-strong ONTBRAK hier. Hij bleef daardoor op de lichte #14655c
      staan, die op --surface maar 1.75:1 haalt — de instellingen-iconen
      (text-primary-strong in app/settings/page.tsx) waren in dark mode
      praktisch onzichtbaar. */
   --primary-strong: #8cdbb4;
   --warning-text: #fb923c;
-  --surface: #1c2420;
-  --surface-sunken: #151c18;
-  --border-soft: #303b34;
-  --bg: #111714;
-  --bg-glow: #111714;
+  --surface: #1d2a22;
+  --surface-sunken: #18231c;
+  --border-soft: #53665a;
+  --bg: #101713;
+  --bg-glow: #101713;
   --track: #354139;
   /* Op donker moet de glasrand een subtiele lichtlijn zijn, geen witte omlijning;
      de inset-highlight bijna weg — 0.95 wit gaf boven aan de kaart een felle
      streep over het donkere oppervlak. */
   --glass-border: rgba(255, 255, 255, 0.10);
   --glass-highlight: rgba(255, 255, 255, 0.05);
-  --brand-btn: #176b48;
+  --brand-btn: #075436;
   --brand-accent: #72d6a0;
   --chip-green-fg: #4ade80;
   --chip-red-fg: #fb8a8a;
@@ -434,7 +436,7 @@ body {
 /* Paginatitel en eyebrow-label (conventie uit designsprint 2, nu als klasse). */
 .page-title {
   font-family: var(--font-display), system-ui, sans-serif;
-  font-size: 1.625rem;
+  font-size: 1.875rem;
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -505,7 +507,7 @@ body {
 .app-nav-dock { background: var(--surface); border-top: 1px solid var(--border-soft); }
 .app-nav-control { min-width: 0; }
 .app-nav-control .nav-icon { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; min-width: 40px; border-radius: 9px; }
-.app-nav-control.active .nav-icon { background: color-mix(in srgb, var(--brand-accent) 13%, transparent); }
+.app-nav-control.active { color: var(--ink); background: var(--surface-sunken); border-radius: 8px; }
 @media (max-width: 767px) {
   .app-screen { scroll-margin-block: 70px 96px; }
   html { scroll-padding-top: calc(env(safe-area-inset-top) + 70px); scroll-padding-bottom: calc(max(env(safe-area-inset-bottom), 10px) + 78px); }
@@ -1278,3 +1280,26 @@ a, button, input, select, textarea, label, [role="button"] {
 }
 
 
+
+
+/* Concept 02: quiet, readable task-first interface. Explicit text tokens,
+   restrained surfaces and native-looking rows, not a reskin of a card grid. */
+.pitchup-section-title { color: var(--ink); font-size: 1.1875rem; line-height: 1.4; font-weight: 700; }
+.pitchup-row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 14px 0; border-bottom: 1px solid var(--border-soft); color: var(--ink); text-align: start; }
+.pitchup-row:last-child { border-bottom: 0; }
+.pitchup-avatar { background: var(--surface-sunken); color: var(--ink); border: 1px solid var(--border-soft); }
+.pitchup-tab { color: var(--muted); min-height: 44px; padding: 10px 6px; border-bottom: 2px solid transparent; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.pitchup-tab[aria-current] { color: var(--ink); border-color: var(--brand-accent); font-weight: 750; }
+.pitchup-tab[aria-disabled=true] { color: var(--faint); }
+.pitchup-disclosure > summary { cursor: pointer; min-height: 44px; color: var(--ink); font-weight: 650; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pitchup-disclosure > summary::-webkit-details-marker { display:none; }
+.pitchup-disclosure[open] > summary .disclosure-icon { transform: rotate(90deg); }
+.pitchup-disclosure > summary .disclosure-icon { transition: transform 120ms; }
+
+@media (hover:hover) { a.pitchup-row:hover, button.pitchup-row:hover { background: var(--surface-sunken); } }
+@media (max-width:767px) {
+  .app-screen { scroll-margin-block: 70px 96px; }
+  .pitchup-tab { font-size: 13px; }
+}
+
+.app-screen input:disabled, .app-screen textarea:disabled, .app-screen select:disabled { opacity: 1; color: var(--ink); -webkit-text-fill-color: var(--ink); }

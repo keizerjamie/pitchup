@@ -62,9 +62,9 @@ function renderAttendance(players: Player[], statuses: Record<string, Attendance
 // <span> i.p.v. een <div>) — filter daarop om de juiste match te pakken.
 function statCard(label: string): HTMLElement {
   const candidates = screen.getAllByText(label)
-  const labelEl = candidates.find((el) => el.tagName === 'DIV' && el.closest('.surface-card'))
+  const labelEl = candidates.find((el) => el.tagName === 'DIV' && el.closest('[data-testid="attendance-stat"]'))
   if (!labelEl) throw new Error(`Stat-kaart voor "${label}" niet gevonden`)
-  return labelEl.closest('.surface-card') as HTMLElement
+  return labelEl.closest('[data-testid="attendance-stat"]') as HTMLElement
 }
 function statValue(label: string): string {
   return within(statCard(label)).getByText(/^\d+$/).textContent ?? ''

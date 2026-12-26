@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation'
 import { useDict } from '@/lib/i18n-context'
 import { signOut } from '@/app/actions/auth'
 import ThemeToggle from '@/components/ThemeToggle'
+import { CONCEPT_NAV, conceptNavActive } from '@/lib/concept-navigation'
+import AppsIcon from '@/components/icons/AppsIcon'
 
 // Prettify the email local-part into a display name + initials for the
 // user chip. We only store the email, so this is the best honest label.
@@ -36,39 +38,29 @@ export default function SidebarNav({
   const t = useDict()
   const { name, initials } = personFromEmail(userEmail, t.nav.accountFallback)
 
-  const alleItems = [
-    { href: '/',              label: t.nav.dashboard,     icon: 'space_dashboard' },
-    { href: '/players',       label: t.nav.players,       icon: 'groups' },
-    { href: '/events',        label: t.nav.calendar,      icon: 'calendar_month' },
-    { href: '/oefeningen',    label: t.nav.oefeningen,    icon: 'sports_soccer' },
-    { href: '/periodisering', label: t.nav.periodization, icon: 'monitoring' },
-    // 'scoreboard' zit in de gesubsette Material Symbols-font — geverifieerd
-    // via de GSUB-ligatuurtabel (zie components/dashboard/QuickActions.tsx).
-    { href: '/inzichten',     label: t.nav.insights,      icon: 'scoreboard' },
-    { href: '/settings',      label: t.nav.settings,      icon: 'settings' },
-  ]
-  const items = hasTeam ? alleItems : alleItems.filter((item) => item.href === '/settings')
+  const items = hasTeam
+    ? CONCEPT_NAV.map(item => ({ ...item, label: t.nav[item.labelKey] }))
+    : [{ href: '/settings', label: t.nav.settings, icon: 'settings' }]
+
 
   return (
     <>
       <nav className="flex-1 px-3 py-2 space-y-1 min-h-0 overflow-y-auto">
         {items.map((item) => {
-          const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
+          const active = conceptNavActive(pathname, item.href)
           return (
             <Link
               key={item.href}
               href={item.href}
               className={`flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-semibold transition-colors duration-200 ${
                 active
-                  ? 'text-brand-accent'
+                  ? 'text-ink'
                   : 'text-muted hover:bg-surface-sunken hover:text-ink'
               }`}
-              style={active ? { background: 'color-mix(in srgb, var(--primary) 12%, transparent)' } : undefined}
+              style={active ? { background: 'var(--surface-sunken)' } : undefined}
               aria-current={active ? 'page' : undefined}
             >
-              <span className={`ms text-[22px] ${active ? 'text-brand-accent' : 'text-faint'}`}>
-                {item.icon}
-              </span>
+              <>{item.href === '/meer' ? <AppsIcon className="w-[22px] h-[22px] shrink-0" /> : <span className="ms text-[22px] shrink-0" aria-hidden="true">{item.icon}</span>}</>
               <span className="flex-1">{item.label}</span>
             </Link>
           )
@@ -78,7 +70,7 @@ export default function SidebarNav({
       {/* User chip + logout */}
       <div className="px-3 pb-5 pt-2">
         <div
-          className="flex items-center gap-3 p-2.5 rounded-xl bg-surface-sunken"
+          className="flex flex-wrap items-center gap-2 p-2.5 rounded-lg bg-surface-sunken"
           style={{ border: '1px solid var(--border-soft)' }}
         >
           <div
@@ -100,7 +92,7 @@ export default function SidebarNav({
               </span>
             )}
           </div>
-          <div className="flex items-center flex-shrink-0">
+          <div className="flex items-center justify-between basis-full pt-1 border-t border-[var(--border-soft)]">
             <ThemeToggle />
             <form action={signOut}>
               <button

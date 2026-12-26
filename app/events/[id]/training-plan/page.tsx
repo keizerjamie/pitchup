@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { canEdit, requireTeamContextOrLogin } from '@/lib/team-context'
@@ -217,6 +218,11 @@ export default async function TrainingPlanPage({ params }: Props) {
         )}
         <PrintButton pdf={{ doel: 'trainingsplan', eventId: id, datum: event.date }} />
       </div>
+
+      <nav aria-label={t.event.training} className="print:hidden flex border-b border-[var(--border-soft)]">
+        <Link href={`/events/${id}`} className="pitchup-tab flex-1 text-center">{t.event.attendance}</Link>
+        <Link href={`/events/${id}/training-plan`} aria-current="page" className="pitchup-tab flex-1 text-center">{t.event.trainingPlan}</Link>
+      </nav>
 
       {/* Desktop: planner left, attendance overview right (sticky). Mobile: planner on top,
           overview below (visueel via order-*; de DOM-volgorde blijft aanwezigheid → editor,

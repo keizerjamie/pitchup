@@ -43,12 +43,12 @@ describe('Gast-badge', () => {
   it('toont BEIDE badges (Gast + Geblesseerd) als een gast ook geblesseerd is', () => {
     renderList([makePlayer({ type: 'guest', injured: true })])
     expect(screen.getByText(nl.players.guestBadge)).toBeInTheDocument()
-    expect(screen.getByText(nl.players.injuredBadge)).toBeInTheDocument()
+    expect(screen.getByText(nl.players.injuredBadge, { selector: 'span' })).toBeInTheDocument()
   })
 
   it('een inactieve gast staat gedimd in de inactief-sectie mét de Gast-badge', () => {
     renderList([], [makePlayer({ id: 'p2', name: 'Oud Gediende', type: 'guest', active: false })])
-    expect(screen.getByText(nl.players.inactiveLabel)).toBeInTheDocument()
+    expect(screen.getByText(nl.players.inactiveLabel, { selector: 'span' })).toBeInTheDocument()
     const row = screen.getByText('Oud Gediende').closest('a') as HTMLElement
     expect(within(row).getByText(nl.players.guestBadge)).toBeInTheDocument()
     expect(row.className).toContain('bg-surface-sunken')

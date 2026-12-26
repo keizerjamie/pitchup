@@ -11,9 +11,9 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'warn
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const BASE =
-  'action-button inline-flex items-center justify-center gap-2 rounded-xl font-semibold text-center min-w-0 max-w-full select-none ' +
+  'action-button inline-flex items-center justify-center gap-2 rounded-lg font-semibold text-center min-w-0 max-w-full select-none ' +
   'transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] ' +
-  'disabled:opacity-50 disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:pointer-events-none'
+  'disabled:cursor-not-allowed disabled:pointer-events-none aria-disabled:pointer-events-none'
 
 const SIZES: Record<ButtonSize, string> = {
   sm: 'relative hit-slop min-h-9 px-3.5 text-[13px] py-1.5',

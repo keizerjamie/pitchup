@@ -41,7 +41,7 @@ export const de: Dict = {
     more: 'Mehr',
     moreTitle: 'Alle Bereiche',
     accountFallback: 'Konto',
-    periodization: 'Periodisierung', insights: 'Einblicke', dashboard: 'Startseite', players: 'Spieler', calendar: 'Kalender', settings: 'Einstellungen', oefeningen: 'Übungen' },
+    periodization: 'Periodisierung', insights: 'Einblicke', dashboard: "Heute", players: "Team", calendar: 'Kalender', settings: 'Einstellungen', oefeningen: 'Übungen' },
   dashboard: {
     title: 'Startseite', activePlayers: 'aktive Spieler', addTraining: '+ Training', addMatch: '+ Spiel',
     noUpcoming: 'Keine anstehenden Events', noUpcomingHint: 'Training oder Spiel hinzufügen',
@@ -51,6 +51,9 @@ export const de: Dict = {
     inDays: 'In {n} Tagen', training: 'Training',
   },
   home: {
+    overview: "Teamübersicht",
+    viewTraining: "Training ansehen",
+    viewMatch: "Spiel ansehen",
     periodizationTitle: 'Periodisierung',
     periodizationManage: 'Verwalten',
     periodizationMeasured: 'Gemessen',
@@ -100,7 +103,8 @@ export const de: Dict = {
     emptyHint: 'Füge ein Training oder Spiel hinzu, um zu starten',
   },
   todo: {
-    title: 'Aufgaben',
+    title: "Zu erledigen",
+    allTasks: "Alle Aufgaben",
     empty: 'Keine Aufgaben diese Woche',
     taskSquad: 'Kader nominieren',
     taskLineup: 'Aufstellung erstellen',
@@ -143,6 +147,10 @@ export const de: Dict = {
     lineSelfReview: 'Selbstbewertung',
   },
   calendar: {
+    week: "Woche",
+    month: "Monat",
+    prevWeek: "Vorherige Woche",
+    nextWeek: "Nächste Woche",
     today: 'Heute',
     thisWeek: 'Diese Woche',
     later: 'Später',

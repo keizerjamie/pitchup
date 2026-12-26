@@ -152,8 +152,14 @@ async function pagina(db: Record<string, Row[]>, fouten: Record<string, unknown>
   vi.mocked(createClient).mockResolvedValue(maakClient({ settings: [], ...db }, fouten) as unknown as Awaited<ReturnType<typeof createClient>>)
   return <DictProvider dict={dict}>{await DashboardPage()}</DictProvider>
 }
+function toonAlleTaken() {
+  const knop = screen.queryByRole('button', { name: new RegExp(nl.todo.allTasks) })
+  if (knop) fireEvent.click(knop)
+}
 async function dashboard(db: Record<string, Row[]>, fouten: Record<string, unknown> = {}) {
-  return render(await pagina(db, fouten))
+  const view = render(await pagina(db, fouten))
+  toonAlleTaken()
+  return view
 }
 
 const heroTegels = () => screen.queryAllByTestId('hero-tile-link')
@@ -441,17 +447,16 @@ describe('Probleemkaarten', () => {
 })
 
 describe('Bestaande blokken en afvinken', () => {
-  it('AC11: hoofdkaart en weekregels staan vóór To-do, KPI-tegels, Beschikbaarheid en Periodisering', async () => {
+  it('AC11: hoofdkaart en chronologische week vóór To-do; teamoverzicht blijft bereikbaar', async () => {
     await dashboard({ events: [training('t1', dag(1)), wedstrijd('m1', dag(2))], players: spelers(5) })
     const todo = screen.getByText(nl.todo.title)
     const kpi = screen.getByText(nl.home.statAttendance)
     const beschikbaar = screen.getByText(nl.home.availability)
     const periodisering = screen.getByText(nl.home.periodizationTitle)
-    for (const eerder of [hero(), weekRegels()!]) {
-      for (const later of [todo, kpi, beschikbaar, periodisering]) expect(volgorde(eerder, later)).toBe(true)
-    }
-    expect(volgorde(hero(), weekRegels()!)).toBe(true)
+    for (const later of [todo, kpi, beschikbaar, periodisering, weekRegels()!]) expect(volgorde(hero(), later)).toBe(true)
+    expect(volgorde(screen.getByRole('heading', {name:nl.calendar.thisWeek}), todo)).toBe(true)
     expect(volgorde(todo, kpi)).toBe(true)
+    expect(kpi.closest('details')?.open).toBe(false)
   })
 
   it('AC12: afvinken roept markTaskDone aan; na de server-render (override) schuift de hoofdkaart naar de volgende taak', async () => {
@@ -467,6 +472,7 @@ describe('Bestaande blokken en afvinken', () => {
 
     // revalidatePath('/') laat de server de pagina opnieuw renderen, nu met de override.
     view.rerender(await pagina({ ...db, task_overrides: [override('t1', 'training_plan')] }))
+    toonAlleTaken()
     for (const a of heroLinks(nl.vandaag.actionSquad)) expect(a).toHaveAttribute('href', '/events/m1/squad')
     expect(screen.getByRole('button', { name: nl.todo.taskTraining })).toHaveAttribute('aria-pressed', 'true')
   })
@@ -553,7 +559,7 @@ describe('Vandaag rond middernacht (Europe/Amsterdam)', () => {
     await dashboard(db())
     expect(within(hero()).getAllByText(nl.vandaag.trainingTitle.replace('{wanneer}', nl.vandaag.whenToday)).length).toBeGreaterThan(0)
     expect(screen.getByText('Dinsdag 17 november')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(nl.home.greetingMorning)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(nl.nav.dashboard)
   })
 
   it('AC18/AC19: dezelfde events om 22:30Z (23:30 NL, maandag) → "Training morgen", maandag 16 november, "Goedenavond"', async () => {
@@ -561,7 +567,7 @@ describe('Vandaag rond middernacht (Europe/Amsterdam)', () => {
     await dashboard(db())
     expect(within(hero()).getAllByText(nl.vandaag.trainingTitle.replace('{wanneer}', nl.vandaag.whenTomorrow)).length).toBeGreaterThan(0)
     expect(screen.getByText('Maandag 16 november')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(nl.home.greetingEvening)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(nl.nav.dashboard)
   })
 
   it('AC18: NextMatch en To-do rekenen met dezelfde dag: wedstrijd op de 17e is om 00:30 NL "Vandaag" en niet te laat', async () => {

@@ -115,7 +115,7 @@ export default function OefeningLibrary({ oefeningen: initialOefeningen }: Props
       <PageHeader
         title={t.oefeningen.libraryTitle}
         actions={
-          <Button icon="add" onClick={() => setEditing('new')} className="max-md:hidden">
+          <Button icon="add" onClick={() => setEditing('new')} >
             {t.oefeningen.addNew.replace(/^\+\s*/, '')}
           </Button>
         }
