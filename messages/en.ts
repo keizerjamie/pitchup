@@ -583,6 +583,12 @@ export const en: Dict = {
     diagramBasisvorm: 'drawing shows base shape ({vorm})',
   },
   oefeningen: {
+    editorQuickHint: 'Only the name is required. Add details when you need them.',
+    editorPlayersTitle: 'Players & teams',
+    editorPlayersHint: 'Teams, numbers, goalkeepers and formations',
+    editorFieldTitle: 'Pitch & dimensions',
+    editorFieldHint: 'Pitch size and playing zone',
+    editorDiagramHint: 'Add a pitch drawing',
     withoutDurationCount: '{n} without a duration',
     withoutDurationHint: 'An exercise without a duration is not counted in the session timeline of your training sessions.',
     withoutDurationShowAll: 'Show all',

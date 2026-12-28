@@ -473,6 +473,12 @@ export const fr: Dict = {
     diagramBasisvorm: 'le schéma montre la forme de base ({vorm})',
   },
   oefeningen: {
+    editorQuickHint: 'Seul le nom est obligatoire. Ajoutez les détails si nécessaire.',
+    editorPlayersTitle: 'Joueurs et équipes',
+    editorPlayersHint: 'Équipes, effectifs, gardiens et formations',
+    editorFieldTitle: 'Terrain et dimensions',
+    editorFieldHint: 'Dimensions et zone de jeu',
+    editorDiagramHint: 'Ajoutez un schéma du terrain',
     withoutDurationCount: '{n} sans durée',
     withoutDurationHint: 'Un exercice sans durée n\'est pas compté dans la chronologie de vos séances.',
     withoutDurationShowAll: 'Tout afficher',

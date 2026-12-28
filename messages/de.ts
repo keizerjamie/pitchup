@@ -472,6 +472,12 @@ export const de: Dict = {
     diagramBasisvorm: 'Zeichnung zeigt Grundform ({vorm})',
   },
   oefeningen: {
+    editorQuickHint: 'Nur der Name ist erforderlich. Ergänze Details bei Bedarf.',
+    editorPlayersTitle: 'Spieler & Teams',
+    editorPlayersHint: 'Teams, Anzahlen, Torhüter und Formationen',
+    editorFieldTitle: 'Spielfeld & Maße',
+    editorFieldHint: 'Spielfeldgröße und Spielzone',
+    editorDiagramHint: 'Füge eine Spielfeldskizze hinzu',
     withoutDurationCount: '{n} ohne Dauer',
     withoutDurationHint: 'Eine Übung ohne Dauer zählt in der Session-Zeitleiste deiner Trainings nicht mit.',
     withoutDurationShowAll: 'Alle anzeigen',

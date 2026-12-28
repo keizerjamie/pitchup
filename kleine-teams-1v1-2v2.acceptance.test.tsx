@@ -115,6 +115,7 @@ function renderEditor() {
       <OefeningEditor onCancel={onCancel} onSubmit={createOefening} />
     </DictProvider>,
   )
+  fireEvent.click(screen.getByRole('button', { name: nl.oefeningen.editorPlayersTitle }))
 }
 
 beforeEach(() => {

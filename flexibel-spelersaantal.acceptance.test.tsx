@@ -406,6 +406,7 @@ describe('Bibliotheek — validatie bij opslaan (server-side, publieke actie)', 
       </DictProvider>,
     )
     fireEvent.change(screen.getByLabelText(`${nl.trainingPlan.exerciseName} *`), { target: { value: 'Rondo 4-6v2' } })
+    fireEvent.click(screen.getByRole('button', { name: nl.oefeningen.editorPlayersTitle }))
     fireEvent.click(screen.getByText(nl.oefeningen.addTeam))
     fireEvent.change(screen.getAllByLabelText(nl.oefeningen.teamSize)[0], { target: { value: '4' } })
     fireEvent.change(screen.getAllByLabelText(nl.oefeningen.teamSizeMax)[0], { target: { value: '6' } })

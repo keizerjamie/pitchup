@@ -139,6 +139,7 @@ function renderEditor(overrides: Partial<Parameters<typeof OefeningEditor>[0]> =
       <OefeningEditor onCancel={onCancel} onSubmit={onSubmit} {...overrides} />
     </DictProvider>,
   )
+  if (!overrides.initial) fireEvent.click(screen.getByRole('button', { name: nl.oefeningen.editorPlayersTitle }))
   return { onSubmit, onCancel }
 }
 

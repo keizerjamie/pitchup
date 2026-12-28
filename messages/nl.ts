@@ -606,6 +606,12 @@ export const nl = {
     diagramBasisvorm: 'tekening toont basisvorm ({vorm})',
   },
   oefeningen: {
+    editorQuickHint: 'Alleen de naam is verplicht. Voeg details toe als je ze nodig hebt.',
+    editorPlayersTitle: 'Spelers & teams',
+    editorPlayersHint: 'Teams, aantallen, keepers en formaties',
+    editorFieldTitle: 'Veld & afmetingen',
+    editorFieldHint: 'Veldgrootte en speelzone',
+    editorDiagramHint: 'Voeg een veldtekening toe',
     withoutDurationCount: '{n} zonder duur',
     withoutDurationHint: 'Een oefening zonder duur telt niet mee in de sessietijdlijn van je trainingen.',
     withoutDurationShowAll: 'Toon alles',

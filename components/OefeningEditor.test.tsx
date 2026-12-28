@@ -14,6 +14,7 @@ function renderEditor(overrides: Partial<Parameters<typeof OefeningEditor>[0]> =
       <OefeningEditor onCancel={onCancel} onSubmit={onSubmit} {...overrides} />
     </DictProvider>,
   )
+  if (!overrides.initial) fireEvent.click(screen.getByRole('button', { name: nl.oefeningen.editorPlayersTitle }))
   return { onSubmit, onCancel }
 }
 
@@ -473,6 +474,7 @@ function renderEditorMetContainer(overrides: Partial<Parameters<typeof OefeningE
       <OefeningEditor onCancel={vi.fn()} onSubmit={onSubmit} {...overrides} />
     </DictProvider>,
   )
+  if (!overrides.initial) fireEvent.click(screen.getByRole('button', { name: nl.oefeningen.editorPlayersTitle }))
   return { ...utils, onSubmit }
 }
 
@@ -641,5 +643,65 @@ describe('OefeningEditor — teams toevoegen (knop onder de lijst)', () => {
     expect(screen.getAllByLabelText(nl.oefeningen.teamSize)).toHaveLength(6)
     expect(screen.getByText(nl.oefeningen.addTeam)).toBeDisabled()
     expect(screen.getByText(nl.oefeningen.maxTeamsHint.replace('{n}', '6'))).toBeInTheDocument()
+  })
+})
+
+describe('OefeningEditor — snelle aanmaak, optionele details', () => {
+  function renderQuick() {
+    const onSubmit = vi.fn<(input: OefeningInput) => Promise<void>>().mockResolvedValue(undefined)
+    render(<DictProvider dict={nl}><OefeningEditor onCancel={vi.fn()} onSubmit={onSubmit} /></DictProvider>)
+    return onSubmit
+  }
+
+  it('start met uitsluitend de basisvelden; alle optionele onderdelen zijn ingeklapt', async () => {
+    const submit = renderQuick()
+    expect(screen.getByLabelText(nl.trainingPlan.category)).toBeVisible()
+    expect(screen.getByLabelText(nl.trainingPlan.duration)).toBeVisible()
+    expect(screen.getByLabelText(nl.trainingPlan.exerciseDescription)).toBeVisible()
+    expect(screen.getByRole('button', { name: nl.oefeningen.editorPlayersTitle })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: nl.oefeningen.editorFieldTitle })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByLabelText(nl.oefeningen.neutralsLabel)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(nl.trainingPlan.fieldWidth)).not.toBeInTheDocument()
+    expect(screen.queryByTestId('diagram-svg')).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText(`${nl.trainingPlan.exerciseName} *`), { target: { value: 'Rondo' } })
+    fireEvent.change(screen.getByLabelText(nl.trainingPlan.duration), { target: { value: '12' } })
+    fireEvent.click(screen.getByRole('button', { name: nl.trainingPlan.save }))
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(1))
+    expect(submit.mock.calls[0][0]).toMatchObject({
+      naam: 'Rondo', duur_min: 12, teams: [], aantal_neutralen: 0,
+      diagram: null, veldzone: null, breedte_m: null, lengte_m: null,
+    })
+  })
+
+  it('bewaart ingevoerde optionele details na inklappen; toont samenvattingen en bewaart de volledige payload', async () => {
+    const submit = renderQuick()
+    fireEvent.change(screen.getByLabelText(`${nl.trainingPlan.exerciseName} *`), { target: { value: 'Positiespel' } })
+    const players = screen.getByRole('button', { name: nl.oefeningen.editorPlayersTitle })
+    const field = screen.getByRole('button', { name: nl.oefeningen.editorFieldTitle })
+    fireEvent.click(players)
+    fireEvent.click(screen.getByText(nl.oefeningen.addTeam))
+    fireEvent.change(screen.getByLabelText(nl.oefeningen.teamSize), { target: { value: '7' } })
+    fireEvent.click(screen.getByRole('button', { name: '2-3-1' }))
+    fireEvent.change(screen.getByLabelText(nl.oefeningen.neutralsLabel), { target: { value: '2' } })
+    fireEvent.click(players)
+    expect(players).toHaveTextContent('2 neutralen')
+    expect(screen.queryByLabelText(nl.oefeningen.teamSize)).not.toBeInTheDocument()
+    fireEvent.click(field)
+    fireEvent.change(screen.getByLabelText(nl.trainingPlan.fieldWidth), { target: { value: '20' } })
+    fireEvent.change(screen.getByLabelText(nl.trainingPlan.fieldLength), { target: { value: '30' } })
+    fireEvent.click(screen.getByRole('button', { name: nl.trainingPlan.fieldZones.midden }))
+    fireEvent.click(field)
+    expect(field).toHaveTextContent('20')
+    expect(field).toHaveTextContent(nl.trainingPlan.fieldZones.midden)
+    fireEvent.click(players)
+    expect(screen.getByLabelText(nl.oefeningen.teamSize)).toHaveValue('7')
+    expect(screen.getByRole('button', { name: '2-3-1' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(players)
+    fireEvent.click(screen.getByRole('button', { name: nl.trainingPlan.save }))
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(1))
+    expect(submit.mock.calls[0][0]).toMatchObject({
+      teams: [{ grootte: 7, formaties: ['2-3-1'], keeperInGrootte: true }],
+      aantal_neutralen: 2, breedte_m: 20, lengte_m: 30, veldzone: 'midden',
+    })
   })
 })

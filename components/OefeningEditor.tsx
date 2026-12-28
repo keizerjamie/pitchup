@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useId, useState, useTransition, type ReactNode } from 'react'
 import {
   Diagram,
   Oefening,
@@ -126,6 +126,39 @@ function teamsToRows(teams: OefeningTeam[], categorie: OefeningCategorie): TeamR
   })
 }
 
+// De optionele invoer is op aanvraag beschikbaar, zonder iets aan de invoerstate
+// te veranderen. De samenvatting blijft zichtbaar als een onderdeel dicht is.
+function EditorSection({ title, summary, open, onToggle, children }: {
+  title: string
+  summary: string
+  open: boolean
+  onToggle: () => void
+  children: ReactNode
+}) {
+  const panelId = useId()
+  const summaryId = useId()
+  return (
+    <section className="rounded-xl border border-[var(--border-soft)] bg-surface">
+      <button
+        type="button"
+        aria-label={title}
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-describedby={summaryId}
+        onClick={onToggle}
+        className="w-full min-h-14 flex items-center justify-between gap-3 text-left px-4 py-3 rounded-xl hover:bg-surface-sunken transition"
+      >
+        <span className="min-w-0">
+          <span className="block font-semibold text-sm text-ink">{title}</span>
+          <span id={summaryId} className="block text-xs text-muted mt-0.5 break-words">{summary}</span>
+        </span>
+        <ChevronIcon open={open} className="w-5 h-5 shrink-0 text-muted" />
+      </button>
+      <div id={panelId} hidden={!open} className="border-t border-[var(--border-soft)] p-3 sm:p-4 space-y-4">{open && children}</div>
+    </section>
+  )
+}
+
 export default function OefeningEditor({ initial, onCancel, onSubmit, presetCategorie, presetNaam, hint }: Props) {
   const t = useDict()
   const [isPending, startTransition] = useTransition()
@@ -145,6 +178,8 @@ export default function OefeningEditor({ initial, onCancel, onSubmit, presetCate
   // aantal.sql). null = vast aantal.
   const [aantalNeutralenMax, setAantalNeutralenMax] = useState<number | null>(initial?.aantal_neutralen_max ?? null)
   const [showDiagramEditor, setShowDiagramEditor] = useState(false)
+  const [showPlayers, setShowPlayers] = useState(!!initial)
+  const [showField, setShowField] = useState(!!initial)
 
   // ── Tekening: twee standen ─────────────────────────────────────────────────
   // Automatisch (handmatigDiagram === null): de tekening wordt bij elke render
@@ -316,6 +351,20 @@ export default function OefeningEditor({ initial, onCancel, onSubmit, presetCate
   }
 
   const isEdit = !!initial
+  const completedTeams = teams.filter((team): team is TeamRow & { grootte: number } => team.grootte !== null)
+  const playersSummary = [
+    ...(completedTeams.length ? [completedTeams.map((team) => teamBereikLabel({
+      grootte: team.grootte, formaties: team.formaties, keeperInGrootte: team.keeperInGrootte, grootteMax: team.grootteMax,
+    })).join(' vs ')] : []),
+    ...(aantalNeutralen || aantalNeutralenMax !== null
+      ? [t.oefeningen.neutralsBadge.replace('{n}', aantalNeutralenMax !== null ? `${aantalNeutralen}–${aantalNeutralenMax}` : String(aantalNeutralen))]
+      : []),
+  ].join(' · ')
+  const fieldSummary = [
+    ...(breedteM !== null ? [`${t.trainingPlan.fieldWidth}: ${breedteM}`] : []),
+    ...(lengteM !== null ? [`${t.trainingPlan.fieldLength}: ${lengteM}`] : []),
+    ...(veldzone !== null ? [t.trainingPlan.fieldZones[veldzone]] : []),
+  ].join(' · ')
 
   return (
     <BottomSheet
@@ -323,15 +372,11 @@ export default function OefeningEditor({ initial, onCancel, onSubmit, presetCate
       titel={isEdit ? t.oefeningen.editTitle : t.oefeningen.newTitle}
       sluitLabel={t.common.close}
       dirty={dirty}
+      ondertitel={!isEdit ? t.oefeningen.editorQuickHint : undefined}
     >
-      <div className="p-5 space-y-4">
+      <div className="p-4 sm:p-5 space-y-3">
         {hint && (
           <p className="text-xs text-faint bg-surface-sunken rounded-lg px-3 py-2">{hint}</p>
-        )}
-        {error && (
-          <div className="rounded-xl bg-panel-red border border-panel-red-edge text-panel-red-ink text-sm px-4 py-3">
-            {error}
-          </div>
         )}
 
         {/* Naam */}
@@ -347,332 +392,366 @@ export default function OefeningEditor({ initial, onCancel, onSubmit, presetCate
           />
         </div>
 
-        {/* Categorie */}
-        <div>
-          <label htmlFor="oefening-categorie" className="block text-sm font-semibold text-muted mb-1.5">{t.trainingPlan.category}</label>
-          <select
-            id="oefening-categorie"
-            value={categorie}
-            onChange={(e) => handleCategorieChange(e.target.value as OefeningCategorie)}
-            className="w-full px-4 py-3 rounded-xl border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 text-ink bg-surface"
-          >
-            {ALL_CATS.map((cat) => (
-              <option key={cat.key} value={cat.key}>{catLabel(cat.key)}</option>
-            ))}
-          </select>
+        {/* Categorie en duur: naast elkaar op bredere telefoons. */}
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)] gap-3">
+          <div className="min-w-0">
+            <label htmlFor="oefening-categorie" className="block text-sm font-semibold text-muted mb-1.5">{t.trainingPlan.category}</label>
+            <select
+              id="oefening-categorie"
+              value={categorie}
+              onChange={(e) => handleCategorieChange(e.target.value as OefeningCategorie)}
+              className="w-full px-4 py-3 rounded-xl border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 text-ink bg-surface"
+            >
+              {ALL_CATS.map((cat) => (
+                <option key={cat.key} value={cat.key}>{catLabel(cat.key)}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="oefening-duur" className="block text-sm font-semibold text-muted mb-1.5">{t.trainingPlan.duration}</label>
+            <input
+              id="oefening-duur" type="number" min={0} max={120} inputMode="numeric"
+              value={duurMin ?? ''}
+              onChange={(e) => setDuurMin(e.target.value ? parseInt(e.target.value) : null)}
+              placeholder="—"
+              className="w-full min-w-0 px-3 py-3 rounded-xl border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 bg-surface text-ink placeholder:text-faint"
+            />
+          </div>
         </div>
 
         {/* Beschrijving */}
         <div>
-          <label className="block text-sm font-semibold text-muted mb-1.5">{t.trainingPlan.exerciseDescription}</label>
+          <label htmlFor="oefening-beschrijving" className="block text-sm font-semibold text-muted mb-1.5">{t.trainingPlan.exerciseDescription}</label>
           <textarea
-            rows={3}
+            id="oefening-beschrijving"
+            rows={2}
             value={beschrijving ?? ''}
             onChange={(e) => setBeschrijving(e.target.value)}
             placeholder={t.trainingPlan.exerciseDescriptionPlaceholder}
-            className="w-full px-4 py-3 rounded-xl border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 bg-surface text-ink placeholder:text-faint resize-none text-sm"
+            className="w-full px-4 py-3 rounded-xl border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 bg-surface text-ink placeholder:text-faint resize-y text-base"
           />
         </div>
 
-        {/* Duur + Aantal neutralen (+ bovengrens) */}
-        <div className="grid grid-cols-3 gap-3">
+        <EditorSection
+          title={t.oefeningen.editorPlayersTitle}
+          summary={playersSummary || t.oefeningen.editorPlayersHint}
+          open={showPlayers}
+          onToggle={() => setShowPlayers((open) => !open)}
+        >
+          {/* Teams — dynamische lijst. De toevoegknop staat ONDER de lijst
+              (waar het nieuwe team verschijnt) en is groot genoeg om op
+              mobiel niet te missen. */}
           <div>
-            <label className="block text-sm font-semibold text-muted mb-1.5">{t.trainingPlan.duration}</label>
-            <input
-              type="number" min={0} max={120}
-              value={duurMin ?? ''}
-              onChange={(e) => setDuurMin(e.target.value ? parseInt(e.target.value) : null)}
-              placeholder="15"
-              className="w-full px-4 py-3 rounded-xl border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 bg-surface text-ink placeholder:text-faint"
-            />
-          </div>
-          <div>
-            <label htmlFor="oefening-neutralen" className="block text-sm font-semibold text-muted mb-1.5">{t.oefeningen.neutralsLabel}</label>
-            <input
-              id="oefening-neutralen"
-              type="number" min={0} max={30}
-              value={aantalNeutralen}
-              onChange={(e) => {
-                const raw = parseInt(e.target.value)
-                const clamped = Number.isFinite(raw) ? Math.max(0, Math.min(30, raw)) : 0
-                setAantalNeutralen(clamped)
-              }}
-              className="w-full px-4 py-3 rounded-xl border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 bg-surface text-ink"
-            />
-          </div>
-          <div>
-            <label htmlFor="oefening-neutralen-max" className="block text-sm font-semibold text-muted mb-1.5">{t.oefeningen.neutralsMaxLabel}</label>
-            <input
-              id="oefening-neutralen-max"
-              type="number" min={aantalNeutralen} max={30}
-              value={aantalNeutralenMax ?? ''}
-              // Eerst op '' testen, nooit `|| null` — 0 is een geldige
-              // bovengrens bij een basisaantal van 0 (falsy-zero-valkuil).
-              onChange={(e) => setAantalNeutralenMax(e.target.value === '' ? null : Number(e.target.value))}
-              placeholder={t.oefeningen.rangeNone}
-              className="w-full px-4 py-3 rounded-xl border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 bg-surface text-ink placeholder:text-faint"
-            />
-          </div>
-        </div>
+            <h4 className="text-sm font-semibold text-ink mb-2">{t.oefeningen.teamsSection}</h4>
 
-        {/* Veldgrootte */}
-        <div>
-          <label className="block text-sm font-semibold text-muted mb-1.5">{t.trainingPlan.fieldSize}</label>
-          <div className="grid grid-cols-2 gap-3">
-            <input
-              type="number" min={0} max={200} step={0.5}
-              value={breedteM ?? ''}
-              onChange={(e) => setBreedteM(e.target.value ? parseFloat(e.target.value) : null)}
-              placeholder={t.trainingPlan.fieldWidth}
-              className="w-full px-4 py-3 rounded-xl border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 bg-surface text-ink placeholder:text-faint text-sm"
-            />
-            <input
-              type="number" min={0} max={200} step={0.5}
-              value={lengteM ?? ''}
-              onChange={(e) => setLengteM(e.target.value ? parseFloat(e.target.value) : null)}
-              placeholder={t.trainingPlan.fieldLength}
-              className="w-full px-4 py-3 rounded-xl border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 bg-surface text-ink placeholder:text-faint text-sm"
-            />
-          </div>
-        </div>
+            {teams.length === 0 && (
+              <p className="text-xs text-faint">{t.oefeningen.noTeamsHint}</p>
+            )}
 
-        {/* Veldzone */}
-        <div>
-          <label className="block text-sm font-semibold text-muted mb-1.5">{t.trainingPlan.fieldZone}</label>
-          <div className="grid grid-cols-3 gap-2">
-            {(['links', 'midden', 'rechts'] as const).map((zone) => (
-              <button
-                key={zone}
-                type="button"
-                onClick={() => setVeldzone(veldzone === zone ? null : zone)}
-                className={`py-2 px-3 rounded-xl text-sm font-semibold border-2 transition ${
-                  veldzone === zone
-                    ? 'bg-warning text-white border-warning'
-                    : 'border-[var(--border-soft)] text-muted hover:border-warning/50'
-                }`}
-              >
-                {t.trainingPlan.fieldZones[zone]}
-              </button>
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-2 mt-2">
-            {(['strafschopgebied_links', 'strafschopgebied_rechts'] as const).map((zone) => (
-              <button
-                key={zone}
-                type="button"
-                onClick={() => setVeldzone(veldzone === zone ? null : zone)}
-                className={`py-2 px-2 rounded-xl text-xs font-semibold border-2 transition ${
-                  veldzone === zone
-                    ? 'bg-warning text-white border-warning'
-                    : 'border-[var(--border-soft)] text-muted hover:border-warning/50'
-                }`}
-              >
-                {t.trainingPlan.fieldZones[zone]}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Teams — dynamische lijst. De toevoegknop staat ONDER de lijst
-            (waar het nieuwe team verschijnt) en is groot genoeg om op
-            mobiel niet te missen. */}
-        <div>
-          <label className="block text-sm font-semibold text-muted mb-1.5">{t.oefeningen.teamsSection}</label>
-
-          {teams.length === 0 && (
-            <p className="text-xs text-faint">{t.oefeningen.noTeamsHint}</p>
-          )}
-
-          <div className="space-y-3">
-            {teams.map((team, i) => {
-              const formationOptions =
-                team.grootte !== null
-                  ? formatiesVoorTeam({ grootte: team.grootte, keeperInGrootte: team.keeperInGrootte }, categorie)
-                  : []
-              const basis =
-                team.grootte !== null
-                  ? basisFormatieDef({ grootte: team.grootte, formaties: team.formaties, keeperInGrootte: team.keeperInGrootte })
-                  : null
-              return (
-                <div key={i} className="rounded-xl border border-[var(--border-soft)] p-3 space-y-2">
-                  {/* Kop: "Team n" met de kleur die dit team in de tekening
-                      krijgt (markerFill), zodat team en tekening aan elkaar
-                      te koppelen zijn. Verwijderknop rechts in de kop. */}
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2 text-sm font-semibold text-ink">
-                      <span
-                        aria-hidden="true"
-                        className="inline-block w-3 h-3 rounded-full border border-[#111827]/40"
-                        style={{ background: markerFill('speler', i) }}
-                      />
-                      {t.oefeningen.teamLabel.replace('{n}', String(i + 1))}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => removeTeam(i)}
-                      aria-label={t.oefeningen.removeTeamAria}
-                      className="relative hit-slop flex-shrink-0 w-9 h-9 rounded-lg hover:bg-panel-red flex items-center justify-center text-faint hover:text-panel-red-ink transition-colors"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
-                    </button>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <div className="flex-1 min-w-0">
-                      <label htmlFor={`team-size-${i}`} className="block text-xs font-semibold text-muted mb-1">{t.oefeningen.teamSize}</label>
-                      <select
-                        id={`team-size-${i}`}
-                        value={team.grootte ?? ''}
-                        onChange={(e) => handleTeamSizeChange(i, e.target.value ? Number(e.target.value) : null)}
-                        className="w-full px-3 py-2 rounded-lg border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 text-sm text-ink bg-surface"
+            <div className="space-y-3">
+              {teams.map((team, i) => {
+                const formationOptions =
+                  team.grootte !== null
+                    ? formatiesVoorTeam({ grootte: team.grootte, keeperInGrootte: team.keeperInGrootte }, categorie)
+                    : []
+                const basis =
+                  team.grootte !== null
+                    ? basisFormatieDef({ grootte: team.grootte, formaties: team.formaties, keeperInGrootte: team.keeperInGrootte })
+                    : null
+                return (
+                  <div key={i} className="rounded-xl border border-[var(--border-soft)] p-3 space-y-2">
+                    {/* Kop: "Team n" met de kleur die dit team in de tekening
+                        krijgt (markerFill), zodat team en tekening aan elkaar
+                        te koppelen zijn. Verwijderknop rechts in de kop. */}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-2 text-sm font-semibold text-ink">
+                        <span
+                          aria-hidden="true"
+                          className="inline-block w-3 h-3 rounded-full border border-[#111827]/40"
+                          style={{ background: markerFill('speler', i) }}
+                        />
+                        {t.oefeningen.teamLabel.replace('{n}', String(i + 1))}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeTeam(i)}
+                        aria-label={t.oefeningen.removeTeamAria}
+                        className="relative hit-slop flex-shrink-0 w-9 h-9 rounded-lg hover:bg-panel-red flex items-center justify-center text-faint hover:text-panel-red-ink transition-colors"
                       >
-                        <option value="">{t.oefeningen.noTeamSize}</option>
-                        {TEAM_SIZES.map((n) => (
-                          <option key={n} value={n}>{n}</option>
-                        ))}
-                      </select>
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <label htmlFor={`team-size-max-${i}`} className="block text-xs font-semibold text-muted mb-1">{t.oefeningen.teamSizeMax}</label>
-                      <select
-                        id={`team-size-max-${i}`}
-                        value={team.grootteMax ?? ''}
-                        disabled={team.grootte === null || team.formaties.length > 0}
-                        onChange={(e) => setTeamGrootteMax(i, e.target.value ? Number(e.target.value) : null)}
-                        className="w-full px-3 py-2 rounded-lg border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 text-sm text-ink bg-surface disabled:opacity-50"
-                      >
-                        <option value="">{t.oefeningen.rangeNone}</option>
-                        {team.grootte !== null && TEAM_SIZES.filter((n) => n >= (team.grootte as number)).map((n) => (
-                          <option key={n} value={n}>{n}</option>
-                        ))}
-                      </select>
-                      {/* Bereik-hint: legt uit wat dit veld doet, of waarom
-                          het (samen met de formatiechips hieronder) disabled
-                          staat — nooit de een de ander stilzwijgend wissen. */}
-                      <p className="text-[11px] text-faint mt-1">
-                        {team.formaties.length > 0 ? t.oefeningen.rangeFormationHint : t.oefeningen.rangeHint}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Keeper-schakelaar per team — verborgen bij een 11-tal
-                      (die forceert de keeper altijd, geen keuze nodig). */}
-                  {team.grootte !== null && team.grootte !== 11 && (
-                    <div>
-                      <label className="block text-xs font-semibold text-muted mb-1">{t.oefeningen.keeperLabel}</label>
-                      <div role="group" aria-label={t.oefeningen.keeperLabel} className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          aria-pressed={team.keeperInGrootte}
-                          onClick={() => setTeamKeeper(i, true)}
-                          className={`py-1.5 px-3 rounded-lg text-xs font-semibold border-2 transition ${
-                            team.keeperInGrootte
-                              ? 'bg-warning text-white border-warning'
-                              : 'border-[var(--border-soft)] text-muted hover:border-warning/50'
-                          }`}
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="flex-1 min-w-0">
+                        <label htmlFor={`team-size-${i}`} className="block text-xs font-semibold text-muted mb-1">{t.oefeningen.teamSize}</label>
+                        <select
+                          id={`team-size-${i}`}
+                          value={team.grootte ?? ''}
+                          onChange={(e) => handleTeamSizeChange(i, e.target.value ? Number(e.target.value) : null)}
+                          className="w-full px-3 py-2 rounded-lg border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 text-base text-ink bg-surface"
                         >
-                          {t.oefeningen.keeperIncluded}
-                        </button>
-                        <button
-                          type="button"
-                          aria-pressed={!team.keeperInGrootte}
-                          onClick={() => setTeamKeeper(i, false)}
-                          className={`py-1.5 px-3 rounded-lg text-xs font-semibold border-2 transition ${
-                            !team.keeperInGrootte
-                              ? 'bg-warning text-white border-warning'
-                              : 'border-[var(--border-soft)] text-muted hover:border-warning/50'
-                          }`}
+                          <option value="">{t.oefeningen.noTeamSize}</option>
+                          {TEAM_SIZES.map((n) => (
+                            <option key={n} value={n}>{n}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <label htmlFor={`team-size-max-${i}`} className="block text-xs font-semibold text-muted mb-1">{t.oefeningen.teamSizeMax}</label>
+                        <select
+                          id={`team-size-max-${i}`}
+                          value={team.grootteMax ?? ''}
+                          disabled={team.grootte === null || team.formaties.length > 0}
+                          onChange={(e) => setTeamGrootteMax(i, e.target.value ? Number(e.target.value) : null)}
+                          className="w-full px-3 py-2 rounded-lg border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 text-base text-ink bg-surface disabled:opacity-50"
                         >
-                          {t.oefeningen.keeperExcluded}
-                        </button>
+                          <option value="">{t.oefeningen.rangeNone}</option>
+                          {team.grootte !== null && TEAM_SIZES.filter((n) => n >= (team.grootte as number)).map((n) => (
+                            <option key={n} value={n}>{n}</option>
+                          ))}
+                        </select>
+                        {/* Bereik-hint: legt uit wat dit veld doet, of waarom
+                            het (samen met de formatiechips hieronder) disabled
+                            staat — nooit de een de ander stilzwijgend wissen. */}
+                        <p className="text-[11px] text-faint mt-1">
+                          {team.formaties.length > 0 ? t.oefeningen.rangeFormationHint : t.oefeningen.rangeHint}
+                        </p>
                       </div>
                     </div>
-                  )}
 
-                  <div>
-                    <label className="block text-xs font-semibold text-muted mb-1">{t.oefeningen.formation}</label>
-                    {team.grootte !== null && (
-                      formationOptions.length > 0 ? (
-                        <div role="group" aria-label={t.oefeningen.formation} className="flex flex-wrap gap-2">
-                          {formationOptions.map((f) => {
-                            const selected = team.formaties.includes(f.key)
-                            const bereikActief = team.grootteMax !== null
-                            return (
-                              <button
-                                key={f.key}
-                                type="button"
-                                aria-pressed={selected}
-                                disabled={bereikActief}
-                                onClick={() => selectTeamFormatie(i, f.key)}
-                                className={`py-1.5 px-3 rounded-lg text-xs font-semibold border-2 transition disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-[var(--border-soft)] ${
-                                  selected
-                                    ? 'bg-warning text-white border-warning'
-                                    : 'border-[var(--border-soft)] text-muted hover:border-warning/50'
-                                }`}
-                              >
-                                {f.label}
-                              </button>
-                            )
-                          })}
+                    {/* Keeper-schakelaar per team — verborgen bij een 11-tal
+                        (die forceert de keeper altijd, geen keuze nodig). */}
+                    {team.grootte !== null && team.grootte !== 11 && (
+                      <div>
+                        <label className="block text-xs font-semibold text-muted mb-1">{t.oefeningen.keeperLabel}</label>
+                        <div role="group" aria-label={t.oefeningen.keeperLabel} className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            aria-pressed={team.keeperInGrootte}
+                            onClick={() => setTeamKeeper(i, true)}
+                            className={`min-h-11 py-2 px-3 rounded-lg text-xs font-semibold border-2 transition ${
+                              team.keeperInGrootte
+                                ? 'bg-warning text-white border-warning'
+                                : 'border-[var(--border-soft)] text-muted hover:border-warning/50'
+                            }`}
+                          >
+                            {t.oefeningen.keeperIncluded}
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={!team.keeperInGrootte}
+                            onClick={() => setTeamKeeper(i, false)}
+                            className={`min-h-11 py-2 px-3 rounded-lg text-xs font-semibold border-2 transition ${
+                              !team.keeperInGrootte
+                                ? 'bg-warning text-white border-warning'
+                                : 'border-[var(--border-soft)] text-muted hover:border-warning/50'
+                            }`}
+                          >
+                            {t.oefeningen.keeperExcluded}
+                          </button>
                         </div>
-                      ) : (
-                        // AC18 — lege catalogus (bv. grootte 3 + inclusief keeper +
-                        // partijen_groot): geen opties om uit te kiezen, disabled-staat.
-                        <span
-                          data-testid={`geen-formaties-${i}`}
-                          aria-disabled="true"
-                          className="inline-block py-1.5 px-3 rounded-lg text-xs font-semibold border-2 border-[var(--border-soft)] text-faint opacity-60 cursor-not-allowed"
-                        >
-                          {t.oefeningen.noFormationsAvailable}
-                        </span>
-                      )
+                      </div>
                     )}
-                    {team.grootte !== null && team.grootteMax !== null && (
-                      <p className="text-[11px] text-faint mt-1">{t.oefeningen.rangeFormationHint}</p>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-muted mb-1">{t.oefeningen.formation}</label>
+                      {team.grootte !== null && (
+                        formationOptions.length > 0 ? (
+                          <div role="group" aria-label={t.oefeningen.formation} className="flex flex-wrap gap-2">
+                            {formationOptions.map((f) => {
+                              const selected = team.formaties.includes(f.key)
+                              const bereikActief = team.grootteMax !== null
+                              return (
+                                <button
+                                  key={f.key}
+                                  type="button"
+                                  aria-pressed={selected}
+                                  disabled={bereikActief}
+                                  onClick={() => selectTeamFormatie(i, f.key)}
+                                  className={`min-h-11 py-2 px-3 rounded-lg text-xs font-semibold border-2 transition disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-[var(--border-soft)] ${
+                                    selected
+                                      ? 'bg-warning text-white border-warning'
+                                      : 'border-[var(--border-soft)] text-muted hover:border-warning/50'
+                                  }`}
+                                >
+                                  {f.label}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        ) : (
+                          // AC18 — lege catalogus (bv. grootte 3 + inclusief keeper +
+                          // partijen_groot): geen opties om uit te kiezen, disabled-staat.
+                          <span
+                            data-testid={`geen-formaties-${i}`}
+                            aria-disabled="true"
+                            className="inline-block py-1.5 px-3 rounded-lg text-xs font-semibold border-2 border-[var(--border-soft)] text-faint opacity-60 cursor-not-allowed"
+                          >
+                            {t.oefeningen.noFormationsAvailable}
+                          </span>
+                        )
+                      )}
+                      {team.grootte !== null && team.grootteMax !== null && (
+                        <p className="text-[11px] text-faint mt-1">{t.oefeningen.rangeFormationHint}</p>
+                      )}
+                    </div>
+
+                    {/* Preview: bij een gekozen formatie de bekende
+                        `grootte · label`; bij een bereik (per definitie geen
+                        formatie) het bereik-label, zodat de trainer het ook
+                        hier terugziet — nu ook zonder formatie getoond zodra
+                        er een bereik is. */}
+                    {team.grootte !== null && (basis || team.grootteMax !== null) && (
+                      <FormationField
+                        positions={basis?.positions ?? []}
+                        label={`${teamBereikLabel({ grootte: team.grootte, formaties: team.formaties, keeperInGrootte: team.keeperInGrootte, grootteMax: team.grootteMax })}${basis ? ` · ${basis.label}` : ''}`}
+                        sizePx={110}
+                      />
                     )}
                   </div>
+                )
+              })}
+            </div>
 
-                  {/* Preview: bij een gekozen formatie de bekende
-                      `grootte · label`; bij een bereik (per definitie geen
-                      formatie) het bereik-label, zodat de trainer het ook
-                      hier terugziet — nu ook zonder formatie getoond zodra
-                      er een bereik is. */}
-                  {team.grootte !== null && (basis || team.grootteMax !== null) && (
-                    <FormationField
-                      positions={basis?.positions ?? []}
-                      label={`${teamBereikLabel({ grootte: team.grootte, formaties: team.formaties, keeperInGrootte: team.keeperInGrootte, grootteMax: team.grootteMax })}${basis ? ` · ${basis.label}` : ''}`}
-                      sizePx={110}
-                    />
-                  )}
-                </div>
-              )
-            })}
+            <button
+              type="button"
+              onClick={addTeam}
+              disabled={teams.length >= MAX_TEAMS}
+              className="mt-3 w-full min-h-11 py-3 rounded-lg border border-[var(--border-soft)] text-sm font-semibold text-ink hover:bg-surface-sunken transition disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              {t.oefeningen.addTeam}
+            </button>
+            {teams.length >= MAX_TEAMS && (
+              <p className="text-[11px] text-faint mt-1 text-center">{t.oefeningen.maxTeamsHint.replace('{n}', String(MAX_TEAMS))}</p>
+            )}
           </div>
 
-          <button
-            type="button"
-            onClick={addTeam}
-            disabled={teams.length >= MAX_TEAMS}
-            className="mt-3 w-full py-3 rounded-xl border-2 border-dashed border-warning/60 text-sm font-semibold text-warning-text hover:border-warning hover:bg-panel-orange transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:border-warning/60"
-          >
-            {t.oefeningen.addTeam}
-          </button>
-          {teams.length >= MAX_TEAMS && (
-            <p className="text-[11px] text-faint mt-1 text-center">{t.oefeningen.maxTeamsHint.replace('{n}', String(MAX_TEAMS))}</p>
-          )}
-        </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="oefening-neutralen" className="block text-sm font-semibold text-muted mb-1.5">{t.oefeningen.neutralsLabel}</label>
+              <input
+                id="oefening-neutralen"
+                type="number" min={0} max={30} inputMode="numeric"
+                value={aantalNeutralen}
+                onChange={(e) => {
+                  const raw = parseInt(e.target.value)
+                  const clamped = Number.isFinite(raw) ? Math.max(0, Math.min(30, raw)) : 0
+                  setAantalNeutralen(clamped)
+                }}
+                className="w-full px-4 py-3 rounded-xl border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 bg-surface text-ink"
+              />
+            </div>
+            <div>
+              <label htmlFor="oefening-neutralen-max" className="block text-sm font-semibold text-muted mb-1.5">{t.oefeningen.neutralsMaxLabel}</label>
+              <input
+                id="oefening-neutralen-max"
+                type="number" min={aantalNeutralen} max={30} inputMode="numeric"
+                value={aantalNeutralenMax ?? ''}
+                // Eerst op '' testen, nooit `|| null` — 0 is een geldige
+                // bovengrens bij een basisaantal van 0 (falsy-zero-valkuil).
+                onChange={(e) => setAantalNeutralenMax(e.target.value === '' ? null : Number(e.target.value))}
+                placeholder={t.oefeningen.rangeNone}
+                className="w-full px-4 py-3 rounded-xl border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 bg-surface text-ink placeholder:text-faint"
+              />
+            </div>
+          </div>
+
+        </EditorSection>
+
+        <EditorSection
+          title={t.oefeningen.editorFieldTitle}
+          summary={fieldSummary || t.oefeningen.editorFieldHint}
+          open={showField}
+          onToggle={() => setShowField((open) => !open)}
+        >
+          {/* Veldgrootte */}
+          <div>
+            <label className="block text-sm font-semibold text-muted mb-1.5">{t.trainingPlan.fieldSize}</label>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="min-w-0">
+                <label htmlFor="oefening-breedte" className="block text-xs font-semibold text-muted mb-1">{t.trainingPlan.fieldWidth}</label>
+                <input
+                  type="number" min={0} max={200} step={0.5} inputMode="decimal"
+                  id="oefening-breedte"
+                  value={breedteM ?? ''}
+                  onChange={(e) => setBreedteM(e.target.value ? parseFloat(e.target.value) : null)}
+                  placeholder={t.trainingPlan.fieldWidth}
+                  className="w-full min-w-0 px-3 py-3 rounded-xl border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 bg-surface text-ink placeholder:text-faint text-base"
+                />
+              </div>
+              <div className="min-w-0">
+                <label htmlFor="oefening-lengte" className="block text-xs font-semibold text-muted mb-1">{t.trainingPlan.fieldLength}</label>
+                <input
+                  type="number" min={0} max={200} step={0.5} inputMode="decimal"
+                  id="oefening-lengte"
+                  value={lengteM ?? ''}
+                  onChange={(e) => setLengteM(e.target.value ? parseFloat(e.target.value) : null)}
+                  placeholder={t.trainingPlan.fieldLength}
+                  className="w-full min-w-0 px-3 py-3 rounded-xl border border-[var(--border-soft)] focus:outline-none focus:border-warning focus:ring-2 focus:ring-warning/30 bg-surface text-ink placeholder:text-faint text-base"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Veldzone */}
+          <div>
+            <label className="block text-sm font-semibold text-muted mb-1.5">{t.trainingPlan.fieldZone}</label>
+            <div className="grid grid-cols-3 gap-2">
+              {(['links', 'midden', 'rechts'] as const).map((zone) => (
+                <button
+                  key={zone}
+                  type="button"
+                  aria-pressed={veldzone === zone}
+                  onClick={() => setVeldzone(veldzone === zone ? null : zone)}
+                  className={`min-h-11 py-2 px-2 rounded-lg text-sm font-semibold border-2 transition ${
+                    veldzone === zone
+                      ? 'bg-warning text-white border-warning'
+                      : 'border-[var(--border-soft)] text-muted hover:border-warning/50'
+                  }`}
+                >
+                  {t.trainingPlan.fieldZones[zone]}
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2 mt-2">
+              {(['strafschopgebied_links', 'strafschopgebied_rechts'] as const).map((zone) => (
+                <button
+                  key={zone}
+                  type="button"
+                  aria-pressed={veldzone === zone}
+                  onClick={() => setVeldzone(veldzone === zone ? null : zone)}
+                  className={`min-h-11 py-2 px-2 rounded-lg text-xs font-semibold border-2 transition ${
+                    veldzone === zone
+                      ? 'bg-warning text-white border-warning'
+                      : 'border-[var(--border-soft)] text-muted hover:border-warning/50'
+                  }`}
+                >
+                  {t.trainingPlan.fieldZones[zone]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+        </EditorSection>
 
         {/* Tekening — achter een toggle zodat de sheet op mobiel kort blijft.
             Zie het commentaar bij handmatigDiagram voor de twee standen. */}
-        <div>
-          <div className="flex items-center justify-between gap-2">
+        <section className="rounded-xl border border-[var(--border-soft)] bg-surface">
+          <div className="flex items-center justify-between gap-2 px-4">
             <button
               type="button"
               onClick={toggleDiagramEditor}
-              className="text-sm font-semibold text-warning-text hover:text-panel-orange-ink transition-colors"
+              aria-expanded={showDiagramEditor}
+              className="min-w-0 flex-1 min-h-14 flex items-center gap-3 text-left py-3 rounded-xl text-ink"
             >
-              <ChevronIcon open={showDiagramEditor} className="w-[18px] h-[18px] inline-block align-middle mr-1" />{t.oefeningen.diagramToggle}
+              <span className="flex-1 min-w-0">
+                <span className="block font-semibold text-sm">{t.oefeningen.diagramToggle}</span>
+                {!tekeningActief && <span className="block text-xs text-muted mt-0.5">{t.oefeningen.editorDiagramHint}</span>}
+              </span>
+              <ChevronIcon open={showDiagramEditor} className="w-5 h-5 shrink-0 text-muted" />
             </button>
             {tekeningActief && (
               <span
@@ -690,7 +769,7 @@ export default function OefeningEditor({ initial, onCancel, onSubmit, presetCate
               ook als de sectie dicht is — anders slaat de trainer een
               verouderde tekening op zonder het te merken. */}
           {tekeningVerouderd && (
-            <div role="status" className="mt-3 rounded-xl border border-warning/30 bg-panel-orange p-3 space-y-2">
+            <div role="status" className="mx-3 mb-3 rounded-xl border border-warning/30 bg-panel-orange p-3 space-y-2">
               <p className="text-sm text-panel-orange-ink">{t.oefeningen.diagramStale}</p>
               <div className="flex items-center gap-3 flex-wrap">
                 <button
@@ -709,13 +788,13 @@ export default function OefeningEditor({ initial, onCancel, onSubmit, presetCate
           {/* Dichtgeklapt maar wél een tekening: kleine preview, zodat de
               trainer ziet wat er opgeslagen wordt. */}
           {!showDiagramEditor && effectiefDiagram && (
-            <button type="button" onClick={toggleDiagramEditor} className="mt-3 block rounded-lg" aria-label={t.oefeningen.diagramSection}>
+            <button type="button" onClick={toggleDiagramEditor} className="mx-3 mb-3 block rounded-lg" aria-label={t.oefeningen.diagramSection}>
               <DiagramView diagram={effectiefDiagram} sizePx={120} />
             </button>
           )}
 
           {showDiagramEditor && (
-            <div className="mt-3">
+            <div className="border-t border-[var(--border-soft)] p-3">
               <label className="block text-sm font-semibold text-muted mb-1.5">{t.oefeningen.diagramSection}</label>
               <DiagramEditor
                 value={effectiefDiagram}
@@ -728,25 +807,32 @@ export default function OefeningEditor({ initial, onCancel, onSubmit, presetCate
               />
             </div>
           )}
-        </div>
+        </section>
       </div>
 
-      <div className="sticky bottom-0 bg-surface border-t border-[var(--border-soft)] p-4 flex gap-3">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="flex-1 py-3 rounded-xl border-2 border-[var(--border-soft)] font-semibold text-muted hover:text-ink transition active:scale-95"
-        >
-          {t.trainingPlan.cancel}
-        </button>
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={isPending || !naam.trim()}
-          className="flex-1 py-3 rounded-xl bg-warning hover:bg-warning/90 text-white font-semibold transition active:scale-95 disabled:opacity-50"
-        >
-          {isPending ? t.trainingPlan.saving : t.trainingPlan.save}
-        </button>
+      <div className="sticky bottom-0 bg-surface border-t border-[var(--border-soft)] px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        {error && (
+          <div role="alert" className="mb-3 rounded-xl bg-panel-red border border-panel-red-edge text-panel-red-ink text-sm px-4 py-3">
+            {error}
+          </div>
+        )}
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="min-h-11 max-w-[48%] px-4 py-3 rounded-xl border border-[var(--border-soft)] font-semibold text-ink hover:bg-surface-sunken transition"
+          >
+            {t.trainingPlan.cancel}
+          </button>
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={isPending || !naam.trim()}
+            className={`flex-1 min-h-11 py-3 rounded-xl font-semibold transition ${isPending || !naam.trim() ? 'bg-surface-sunken text-muted cursor-not-allowed border border-[var(--border-soft)]' : 'btn-primary text-white'}`}
+          >
+            {isPending ? t.trainingPlan.saving : t.trainingPlan.save}
+          </button>
+        </div>
       </div>
     </BottomSheet>
   )
